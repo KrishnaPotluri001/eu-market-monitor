@@ -3,295 +3,368 @@
 <title>European Automotive Manufacturing Market Monitor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2328;--mut:#667;--bd:#dcd9d0;--ac:#0b6e4f;--up:#c2410c;--hl:#f0efe9}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2126;--tx:#e8e6e1;--mut:#9aa;--bd:#33373d;--ac:#4cc29a;--up:#fb923c;--hl:#272b31}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1100px;margin:auto}
-h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:28px 0 4px}h3{font-size:16px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 10px;font-size:13px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:12px 0;position:sticky;top:6px;z-index:20}
+:root{--bg:#f5f4ef;--card:#fff;--tx:#1f2328;--mut:#606770;--bd:#dad7ce;--ac:#0b6e4f;--up:#c2410c;--warn:#b45309;--hl:#efede7;--rec:#0ea5e9}
+@media (prefers-color-scheme:dark){:root{--bg:#131519;--card:#1b1e24;--tx:#e8e6e1;--mut:#9aa2ad;--bd:#2f343c;--ac:#4cc29a;--up:#fb923c;--warn:#f59e0b;--hl:#242830;--rec:#38bdf8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+.shell{max-width:1380px;margin:auto;display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+@media (max-width:1050px){.shell{grid-template-columns:1fr}}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:16px;margin:26px 0 3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}h3{font-size:15px;margin:0 0 6px}
+p.s{color:var(--mut);margin:0 0 10px;font-size:12.5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;margin:10px 0;position:sticky;top:6px;z-index:20}
 .bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.bar button,select{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 9px;cursor:pointer}
-.bar button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
-.sliders{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--mut);width:100%}
-.sliders input[type=range]{flex:1;min-width:100px;accent-color:var(--ac)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.grid-wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.bar button,select,input[type=number]{font:inherit;font-size:12.5px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 8px}
+.bar button{cursor:pointer}.bar button.on{border-color:var(--ac);color:var(--ac);font-weight:600;background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.sliders{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;color:var(--mut);width:100%}
+.sliders input[type=range]{flex:1;min-width:90px;accent-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px}
+.grid-wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
 .mat-card{cursor:pointer;transition:border-color .15s,transform .1s}
 .mat-card:hover{border-color:var(--ac);transform:translateY(-1px)}
 .mat-card.active{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
-.k{font-size:12px;color:var(--mut)}.v{font-size:19px;font-weight:650}.ch{font-size:12px}.up{color:var(--up)}.dn{color:var(--ac)}
+.k{font-size:11.5px;color:var(--mut)}.v{font-size:18px;font-weight:650;margin:1px 0}.ch{font-size:11.5px}.up{color:var(--up)}.dn{color:var(--ac)}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--hl);color:var(--mut)}
+.badge.red{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.badge.amb{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.grn{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
 svg{width:100%;height:auto;display:block;cursor:crosshair}.ax{font-size:10px;fill:var(--mut)}
-.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--bd)}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--mut)}
-#detail{margin-top:12px;display:none;padding:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}
-.stat{background:var(--hl);border-radius:8px;padding:8px 10px}.stat .lbl{font-size:11px;color:var(--mut)}.stat .val{font-size:15px;font-weight:650;margin-top:2px}
-.outline{background:var(--hl);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:13px}.outline p{margin:4px 0}
-#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--ac);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);display:none;z-index:99;max-width:260px}
-footer{color:var(--mut);font-size:12px;margin:30px 0 10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+#detail{margin-top:10px;display:none;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--hl);border-radius:8px;padding:7px 9px}.stat .lbl{font-size:10.5px;color:var(--mut)}.stat .val{font-size:14px;font-weight:650}
+.outline{background:var(--hl);border-radius:8px;padding:10px 12px;font-size:12.5px}.outline p{margin:3px 0}
+.cbam-grid{display:grid;grid-template-columns:220px 1fr;gap:12px}@media (max-width:700px){.cbam-grid{grid-template-columns:1fr}}
+.cbam-inputs{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.cbam-inputs label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--mut)}
+.cbam-inputs input{width:95px}
+.sidebar{position:sticky;top:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.sel-row{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.sel-row label{font-size:11.5px;color:var(--mut);font-weight:600}
+.mix-row{margin:8px 0}
+.mix-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.mix-bar{height:8px;border-radius:4px;background:var(--hl);overflow:hidden;display:flex}
+.mix-fill{height:100%}.mix-rec{background:var(--rec);height:100%}
+.rec-note{font-size:11px;color:var(--mut);margin-top:2px}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--ac);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);display:none;z-index:99}
+footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
 </style></head><body>
-<h1>European Automotive Manufacturing Market Monitor</h1>
-<p class="s">Vehicle raw materials, rubber grades, FX converter, European steel/auto demand, energy, labour & logistics. <span id="gen"></span></p>
-<div id="msg"></div>
+<div class="shell">
+<main>
+  <h1>European Automotive Manufacturing Market Monitor</h1>
+  <p class="s">Raw materials, labour cards, industrial energy, EU ETS/CBAM carbon & container logistics. <span id="gen"></span></p>
+  <div id="msg"></div>
 
-<div class="controls">
-  <div class="bar">Range:
-    <button data-r="6">6M</button>
-    <button data-r="12">1Y</button>
-    <button data-r="24">2Y</button>
-    <button data-r="36" class="on">3Y</button>
-    <button data-r="60">5Y</button>
-    <button data-r="120">10Y</button>
-    <button data-r="999">Max</button>
+  <div class="controls">
+    <div class="bar">Range:
+      <button data-r="6">6M</button><button data-r="12">1Y</button><button data-r="24">2Y</button>
+      <button data-r="36" class="on">3Y</button><button data-r="60">5Y</button><button data-r="120">10Y</button><button data-r="999">Max</button>
+    </div>
+    <div class="bar" style="margin-left:auto">Currency: <select id="cur-sel"></select></div>
+    <div class="sliders">
+      <span>From: <strong id="from-lbl"></strong></span><input type="range" id="s-from" min="0" max="100" value="0">
+      <span>To: <strong id="to-lbl"></strong></span><input type="range" id="s-to" min="0" max="100" value="100">
+    </div>
   </div>
-  <div class="bar" style="margin-left:auto">Display Currency:
-    <select id="cur-sel"></select>
+
+  <h2>1. Vehicle Raw Materials & Rubber Grades</h2>
+  <p class="s">Click any card to open its full trend, stats, and buyer outline. Orange = higher cost vs. 1 year ago.</p>
+  <div class="grid" id="cards"></div>
+  <div class="card" id="detail">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px">
+      <div><h3 id="d-title"></h3><div class="k" id="d-sub"></div></div>
+      <button id="d-close" style="font:inherit;font-size:12px;background:transparent;border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:2px 8px;cursor:pointer">Close ×</button>
+    </div>
+    <div id="d-chart"></div>
+    <div class="stats" id="d-stats"></div>
+    <div class="outline" id="d-outline"></div>
   </div>
-  <div class="sliders">
-    <span>From: <strong id="from-lbl">2023-01</strong></span>
-    <input type="range" id="s-from" min="0" max="100" value="0">
-    <span>To: <strong id="to-lbl">2026-12</strong></span>
-    <input type="range" id="s-to" min="0" max="100" value="100">
+
+  <h2>2. Manufacturing Labour Costs (Europe, UK, TR, MA, EG)</h2>
+  <p class="s">Indicative total hourly manufacturing labour cost (incl. employer social charges), YoY % growth, and 5-year sparkline.</p>
+  <div class="grid" id="labour-cards"></div>
+  <details style="margin-top:8px"><summary class="k" style="cursor:pointer;font-weight:600">Show Eurostat quarterly LCI drill-down chart (NACE C, 2020=100)</summary>
+    <div class="card" style="margin-top:6px"><div id="labour-idx"></div></div>
+  </details>
+
+  <h2>3. Industrial Energy Rates (Eurostat Official Index)
+    <span class="bar" style="margin-left:auto">
+      <button class="en-btn on" data-en="electricity">Electricity</button>
+      <button class="en-btn" data-en="gas">Natural Gas</button>
+    </span>
+  </h2>
+  <p class="s">Eurostat non-household prices excl. taxes (<code>nrg_pc_205</code> electricity / <code>nrg_pc_203</code> gas), converted from €/kWh.</p>
+  <div class="grid" id="energy-cards"></div>
+
+  <h2>4. EU ETS Carbon & CBAM Cost Estimator</h2>
+  <p class="s">Benchmark EU Allowance (EUA) spot price and indicative carbon cost impact per tonne of imported material.</p>
+  <div class="cbam-grid">
+    <div class="card">
+      <div class="k">EU ETS Carbon (EUA)</div>
+      <div class="v" id="eua-val">€85.92</div>
+      <div class="ch"><span class="dn">-1.3% YoY</span> &nbsp; <span class="up">+4.8% MoM</span></div>
+      <div class="k" style="margin-top:6px">Dec 18, 2026 • €/tCO₂<br>CBAM transitional reporting active; full financial certificates phase in 2026+.</div>
+    </div>
+    <div class="card">
+      <div class="k" style="margin-bottom:6px"><strong>CBAM / Carbon Cost Estimator</strong></div>
+      <div class="cbam-inputs">
+        <label>Material
+          <select id="cbam-mat">
+            <option value="1.85">BF-BOF Steel (1.85 tCO₂/t)</option>
+            <option value="0.45">EAF Recycled Steel (0.45 tCO₂/t)</option>
+            <option value="6.70">Primary Aluminium (6.70 tCO₂/t)</option>
+            <option value="0.60">Secondary Aluminium (0.60 tCO₂/t)</option>
+            <option value="1.60">Iron Castings (1.60 tCO₂/t)</option>
+          </select>
+        </label>
+        <label>Tonnes<input type="number" id="cbam-qty" value="100" min="1"></label>
+        <label>Free-alloc %<input type="number" id="cbam-free" value="0" min="0" max="100"></label>
+      </div>
+      <div class="stats" style="margin-top:10px;margin-bottom:0">
+        <div class="stat"><div class="lbl">Est. Carbon / Tonne</div><div class="val" id="cbam-per-t">—</div></div>
+        <div class="stat"><div class="lbl">Total Exposure</div><div class="val" id="cbam-total">—</div></div>
+        <div class="stat"><div class="lbl">Total Emissions</div><div class="val" id="cbam-tco2">—</div></div>
+      </div>
+    </div>
   </div>
+
+  <h2>5. Logistics: Container Spot Rates & Chokepoint Status</h2>
+  <p class="s"><strong>Row 1:</strong> Weekly spot rates per 40ft container (Drewry WCI benchmark, converted to selected currency).</p>
+  <div class="grid-wide" id="fr-cards"></div>
+  <p class="s" style="margin-top:12px"><strong>Row 2:</strong> IMF PortWatch chokepoint transits vs. Jan–Oct 2023 baseline with 2022–2026 annual bar history.</p>
+  <div class="grid" id="ck-cards"></div>
+
+  <h2>6. European Steel PPI & Automotive Production</h2>
+  <p class="s">Eurostat producer prices (C241) and motor vehicle output index (C29), base 2021 = 100.</p>
+  <div class="card" style="margin-bottom:10px"><div class="k" style="margin-bottom:4px"><strong>Steel Producer Prices (C241)</strong></div><div id="steel"></div></div>
+  <div class="card"><div class="k" style="margin-bottom:4px"><strong>Automotive Production Index (C29)</strong></div><div id="autoprod"></div></div>
+
+  <footer>Sources: World Bank Pink Sheet (CC BY 4.0); ECB FX rates & open.er-api.com; Eurostat (lc_lci_r2_q, nrg_pc_205, nrg_pc_203, sts_inpp_m, sts_inpr_m); IMF PortWatch; Drewry WCI & EU ETS benchmarks. Indicative only.</footer>
+</main>
+
+<aside class="sidebar">
+  <h3>Vehicle Material Split</h3>
+  <p class="s" style="margin-bottom:8px">Approximate % breakdown & recycled content share by segment, powertrain & part.</p>
+  <div class="sel-row"><label>Segment</label>
+    <select id="v-seg"><option value="A">A-Segment (City Car)</option><option value="B">B-Segment (Compact)</option><option value="C" selected>C-Segment (Medium)</option><option value="SUV">SUV / Crossover</option></select>
+  </div>
+  <div class="sel-row"><label>Powertrain</label>
+    <select id="v-pt"><option value="ICE">ICE (Petrol/Diesel)</option><option value="PHEV">PHEV (Plug-in Hybrid)</option><option value="BEV" selected>BEV (Battery Electric)</option></select>
+  </div>
+  <div class="sel-row"><label>Vehicle Part</label>
+    <select id="v-part">
+      <option value="Full">Full Vehicle</option>
+      <option value="BIW">Body-in-White</option>
+      <option value="Chassis">Chassis & Suspension</option>
+      <option value="Powertrain">Powertrain / E-Drive</option>
+      <option value="Battery">Battery Pack</option>
+      <option value="Wiring">Wiring Harness</option>
+      <option value="Interior">Interior & Trim</option>
+      <option value="Tires">Tires & Seals</option>
+    </select>
+  </div>
+  <div id="v-summary" class="k" style="margin:6px 0 8px;padding:6px 8px;background:var(--hl);border-radius:6px"></div>
+  <div id="v-mix"></div>
+  <div class="leg" style="margin-top:10px"><span><i style="background:var(--ac)"></i>Total Share</span><span><i style="background:var(--rec)"></i>Typical Recycled Content %</span></div>
+</aside>
 </div>
-
-<h2>1. Vehicle Raw Materials & Rubber Grades</h2>
-<p class="s">Click any card for full trend & procurement outline. All prices dynamically convert to your selected currency. Hover any chart for exact values.</p>
-<div class="grid" id="cards"></div>
-
-<div class="card" id="detail">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-    <div><h3 id="d-title"></h3><div class="k" id="d-sub"></div></div>
-    <button id="d-close" style="font:inherit;font-size:13px;background:transparent;border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:3px 10px;cursor:pointer">Close ×</button>
-  </div>
-  <div id="d-chart"></div>
-  <div class="stats" id="d-stats"></div>
-  <div class="outline" id="d-outline"></div>
-</div>
-
-<h2>2. EV Battery & Specialty Materials (manual slot)</h2>
-<p class="s">Loaded from <code>data/ev_materials.json</code>. Converted using live spot FX rates.</p>
-<div class="grid-wide" id="ev-cards"></div>
-
-<h2>3. European Steel PPI & Automotive Production</h2>
-<p class="s">Eurostat Steel Producer Price Index (C241, 2021=100) and Motor Vehicle Production Index (C29, 2021=100).</p>
-<div class="card" style="margin-bottom:10px"><div class="k" style="margin-bottom:4px"><strong>Steel Producer Prices (NACE C241)</strong></div><div id="steel"></div></div>
-<div class="card"><div class="k" style="margin-bottom:4px"><strong>Automotive Industrial Production (NACE C29)</strong></div><div id="autoprod"></div></div>
-
-<h2>4. Industrial Energy Rates (Europe & Türkiye)</h2>
-<p class="s">Eurostat bi-annual non-household prices excluding taxes (converted from €/kWh to your selected currency).</p>
-<div class="card" style="margin-bottom:10px"><div class="k" style="margin-bottom:4px"><strong>Industrial Electricity (500–1999 MWh, nrg_pc_205)</strong></div><div id="elec"></div></div>
-<div class="card"><div class="k" style="margin-bottom:4px"><strong>Industrial Natural Gas (10k–100k GJ, nrg_pc_203)</strong></div><div id="gas"></div></div>
-
-<h2>5. Manufacturing Labour Costs (Europe, UK, Türkiye, Morocco & Egypt)</h2>
-<p class="s">Eurostat quarterly Manufacturing Labour Cost Index (NACE C, 2020=100) + nearshoring hourly benchmark table from <code>data/labour_manual.json</code>.</p>
-<div class="card" style="margin-bottom:10px"><div class="k" style="margin-bottom:4px"><strong>Eurostat Labour Cost Index (NACE C Manufacturing, 2020=100)</strong></div><div id="labour-idx"></div></div>
-<div class="card"><table id="labour-tbl"></table></div>
-
-<h2>6. Unified Logistics, Chokepoints & Container Rates</h2>
-<p class="s">Multi-year average daily ship transits (2022–2026), % vs. pre-crisis baseline (Jan–Oct 2023), and container rate index from <code>data/freight.json</code>.</p>
-<div class="card" style="margin-bottom:10px"><table id="log-annual"></table></div>
-<div class="card" style="margin-bottom:10px"><div class="k" style="margin-bottom:4px"><strong>Suez Canal Transits vs. Asia → North Europe Container Rate Index (% of 2023 baseline)</strong></div><div id="ov-chart"></div></div>
-<div class="card"><div class="k" style="margin-bottom:4px"><strong>All Container Rate Lanes (Index, Jan–Oct 2023 = 100)</strong></div><div id="fr-chart"></div></div>
-
 <div id="tip"></div>
-<footer>Sources: World Bank Pink Sheet (CC BY 4.0); ECB FX reference rates & open.er-api.com (MAD/EGP fallback); Eurostat via DBnomics (sts_inpp_m, sts_inpr_m, lc_lci_r2_q, nrg_pc_205, nrg_pc_203); IMF PortWatch. Indicative information only.</footer>
+
 <script>
-var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2","#db2777","#475569","#65a30d","#dc2626"];
-var D,F,EV,LB,allMonths=[],fromIdx=0,toIdx=0,cur="EUR",selectedMat=null,$=function(s){return document.querySelector(s)};
+var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2","#db2777","#475569"];
 var SYMS={EUR:"€",USD:"$",GBP:"£",TRY:"₺",PLN:"zł",CZK:"Kč",HUF:"Ft",RON:"lei",JPY:"¥",CNY:"¥",KRW:"₩",MAD:"DH",EGP:"E£"};
+var EUA_EUR=85.92,D,F,LB,allMonths=[],fromIdx=0,toIdx=0,cur="EUR",enMode="electricity",selectedMat=null,$=function(s){return document.querySelector(s)};
+
 var OUTLINES={
-  "Aluminium":{uses:"Auto body closures, EV battery housings, wheels, castings.",drivers:"Electricity smelting costs, alumina supply, EU CBAM/carbon costs."},
-  "Copper":{uses:"Wiring harnesses, EV motors, inverters, charging infrastructure.",drivers:"Global mine supply, grid electrification, China demand."},
-  "Iron ore":{uses:"Blast-furnace steelmaking for flat & structural automotive steel.",drivers:"Chinese steel output, bulk shipping rates."},
-  "Lead":{uses:"12V automotive batteries (ICE, hybrid & EV).",drivers:"Secondary recycling supply & winter replacement demand."},
-  "Nickel":{uses:"Stainless steel & NMC EV battery cathodes.",drivers:"Indonesian supply & LFP vs. NMC battery mix."},
-  "Tin":{uses:"PCB soldering, ECUs, automotive sensors.",drivers:"Concentrated mining in Myanmar/Indonesia & electronics cycles."},
-  "Zinc":{uses:"Galvanizing steel against corrosion.",drivers:"European smelter power costs & auto build volumes."},
+  "Aluminium":{uses:"Body closures, EV battery housings, wheels, castings.",drivers:"Smelter electricity cost, alumina supply, EU CBAM/carbon."},
+  "Copper":{uses:"Wiring harnesses, EV motors, inverters, charging.",drivers:"Mine supply, grid electrification, China demand."},
+  "Iron ore":{uses:"Blast-furnace steel for body & structural parts.",drivers:"China steel output, dry-bulk freight rates."},
+  "Lead":{uses:"12V starter/auxiliary batteries.",drivers:"Recycling supply & winter replacement cycles."},
+  "Nickel":{uses:"Stainless steel & NMC battery cathodes.",drivers:"Indonesian output & LFP vs. NMC chemistry."},
+  "Tin":{uses:"PCB soldering, ECUs, sensors.",drivers:"Supply concentration (Myanmar/Indonesia) & electronics."},
+  "Zinc":{uses:"Galvanizing steel against corrosion.",drivers:"European smelter power costs & auto build."},
   "Platinum":{uses:"Diesel/hybrid catalytic converters & fuel cells.",drivers:"South African mining & emission standards."},
-  "Silver":{uses:"Automotive electrical contacts, EV relays & sensors.",drivers:"Industrial electronics demand & investment flows."},
-  "Rubber (TSR20)":{uses:"Primary benchmark grade for passenger car & truck tires.",drivers:"Southeast Asia weather/harvests & tire replacement demand."},
-  "Rubber (RSS3)":{uses:"Smoked sheet natural rubber used in specialty tires & industrial parts.",drivers:"Harvest yields, Thailand/Malaysia exports & freight."},
-  "Rubber (Natural)":{uses:"Tires, engine mounts, hoses, seals & weatherstripping.",drivers:"Asia harvests & crude oil (synthetic substitute) price."},
-  "Crude oil (Brent)":{uses:"Plastics, synthetic rubber (SBR/EPDM), paints, lubricants & freight fuel.",drivers:"OPEC+ output, geopolitics & refinery margins."},
-  "Natural gas (EU TTF)":{uses:"Glass, heat-treatment furnaces, casting foundries & electricity pricing.",drivers:"EU storage levels, LNG cargo flows & winter weather."},
-  "Cotton":{uses:"Interior textiles, seats & acoustic insulation felts.",drivers:"Global harvest weather & textile mill demand."}
+  "Silver":{uses:"Electrical contacts, EV relays & sensors.",drivers:"Industrial electronics demand."},
+  "Rubber (TSR20)":{uses:"Passenger & truck tire benchmark grade.",drivers:"SE Asia weather/harvests & tire replacement."},
+  "Rubber (RSS3)":{uses:"Smoked sheet rubber for specialty tires & parts.",drivers:"Thailand/Malaysia exports & freight."},
+  "Crude oil (Brent)":{uses:"Plastics, synthetic rubber (SBR/EPDM), paints, fuel.",drivers:"OPEC+ output & geopolitics."},
+  "Natural gas (EU TTF)":{uses:"Foundries, glass, heat-treatment & power price.",drivers:"EU storage & LNG cargo flows."},
+  "Cotton":{uses:"Seats, acoustic felts & interior textiles.",drivers:"Global harvests & mill demand."}
+};
+
+// Base material splits (% share, typical recycled content %)
+var PART_MIX={
+  Full:{
+    ICE:[["Steel & Iron",54,32],["Aluminium",12,48],["Plastics & Composites",13,12],["Rubber & Tires",5,18],["Copper & Electronics",3,38],["Glass & Other",13,25]],
+    PHEV:[["Steel & Iron",46,32],["Aluminium",16,48],["Plastics & Composites",11,12],["Battery / Critical Minerals",12,18],["Copper & Electronics",5,38],["Rubber & Other",10,20]],
+    BEV:[["Steel & Iron",38,34],["Aluminium",18,52],["Battery / Critical Minerals",22,20],["Plastics & Composites",10,14],["Copper & Electronics",6,40],["Rubber & Other",6,20]]
+  },
+  BIW:[["Steel & Iron",68,35],["Aluminium",24,52],["Plastics & Adhesives",5,10],["Other",3,15]],
+  Chassis:[["Steel & Iron",62,40],["Aluminium",26,55],["Rubber (Bushings/Mounts)",7,18],["Other",5,20]],
+  Powertrain:[["Aluminium",42,58],["Steel & Iron",38,36],["Copper",12,42],["Platinum/PGMs & Other",8,35]],
+  Battery:[["Battery Minerals (Li/Ni/Co/Graphite)",36,22],["Aluminium (Housing/Foils)",32,48],["Steel (Frame/Fasteners)",16,32],["Copper (Busbars/Cables)",10,40],["Plastics/Electrolyte",6,8]],
+  Wiring:[["Copper",68,42],["Plastics/Insulation (PVC/PP)",26,10],["Aluminium/Tin/Connectors",6,30]],
+  Interior:[["Plastics & Foams",56,15],["Textiles / Cotton / Leather",20,18],["Steel & Aluminium (Frames)",16,38],["Electronics/Glass",8,25]],
+  Tires:[["Natural & Synthetic Rubber",46,16],["Carbon Black & Silica",28,12],["Steel Cord",16,45],["Textiles & Chemicals",10,10]]
 };
 
 function fxMult(){return (D&&D.fx_rates&&D.fx_rates[cur])?D.fx_rates[cur]:1}
 function curSym(){return SYMS[cur]||cur+" "}
-function fmt(v){if(v==null||isNaN(v))return"—";return Math.abs(v)>=1000?Math.round(v).toLocaleString("en-BE"):(Math.abs(v)<1?v.toFixed(4):(+v.toFixed(2)).toLocaleString("en-BE"))}
+function fmt(v){if(v==null||isNaN(v))return"—";return Math.abs(v)>=1000?Math.round(v).toLocaleString("en-BE"):(Math.abs(v)<1?v.toFixed(3):(+v.toFixed(2)).toLocaleString("en-BE"))}
 function pct(a,b){return b?(a/b-1)*100:null}
 function chg(l,p){return p===null?"":'<span class="'+(p>0.05?"up":p<-0.05?"dn":"")+'">'+(l?l+" ":"")+(p>0?"+":"")+p.toFixed(1)+"%</span>"}
-function inWin(dStr){var ym=String(dStr).slice(0,7);var f=allMonths[fromIdx]||"0000-00",t=allMonths[toIdx]||"9999-99";return ym>=f&&ym<=t}
+function inWin(d){var ym=String(d).slice(0,7);return ym>=(allMonths[fromIdx]||"0000-00")&&ym<=(allMonths[toIdx]||"9999-99")}
+
+function spark(vals){
+  if(!vals||vals.length<2)return"";
+  var W=160,H=28,lo=Math.min.apply(0,vals),hi=Math.max.apply(0,vals);
+  return '<svg viewBox="0 0 '+W+" "+H+'"><path fill="none" stroke="var(--ac)" stroke-width="1.6" d="'+vals.map(function(y,i){return(i?"L":"M")+(i/(vals.length-1||1)*W).toFixed(1)+" "+(H-2-(y-lo)/(hi-lo||1)*(H-4)).toFixed(1)}).join("")+'"/></svg>';
+}
+function bars(obj,base){
+  var ks=Object.keys(obj).sort().slice(-5);if(!ks.length)return"";
+  var W=160,H=34,vals=ks.map(function(k){return obj[k]}),hi=Math.max(base*1.2,Math.max.apply(0,vals));
+  var bw=(W/ks.length)-4;
+  return '<svg viewBox="0 0 '+W+" "+H+'">'+ks.map(function(k,i){
+    var h=Math.max(2,(obj[k]/hi)*(H-12)),x=i*(W/ks.length)+2,y=H-10-h;
+    var col=obj[k]/base<0.85?"var(--up)":obj[k]/base>1.15?"var(--warn)":"var(--ac)";
+    return '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+col+'"/><text x="'+(x+bw/2)+'" y="'+H+'" text-anchor="middle" style="font-size:8px;fill:var(--mut)">'+k.slice(2)+'</text>';
+  }).join("")+'</svg>';
+}
 
 function makeChart(el,map,fmtY){
-  var W=700,H=230,p={l:56,r:12,t:12,b:24},all=[];
+  var W=680,H=210,p={l:54,r:10,t:10,b:22},all=[];
   Object.keys(map).forEach(function(k){all=all.concat(map[k])});
-  if(!all.length){el.innerHTML="<div class='k'>No data in selected date window.</div>";return}
+  if(!all.length){el.innerHTML="<div class='k'>No data in selected range.</div>";return}
   var xs=all.map(function(a){return Date.parse(a[0])}),ys=all.map(function(a){return a[1]});
-  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
-  if(y0===y1){y0-=1;y1+=1}
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(y0===y1){y0-=1;y1+=1}
   var X=function(t){return p.l+(t-x0)/(x1-x0||1)*(W-p.l-p.r)},Y=function(v){return H-p.b-(v-y0)/(y1-y0)*(H-p.t-p.b)};
   var s="",leg="",i=0;
-  Object.keys(map).forEach(function(k){
-    var c=PAL[i++%PAL.length];
-    s+='<path d="'+map[k].map(function(r,j){return(j?"L":"M")+X(Date.parse(r[0])).toFixed(1)+" "+Y(r[1]).toFixed(1)}).join("")+'" fill="none" stroke="'+c+'" stroke-width="2"/>';
-    leg+='<span><i style="background:'+c+'"></i>'+k+"</span>";
-  });
-  s+='<line class="xh" x1="0" y1="'+p.t+'" x2="0" y2="'+(H-p.b)+'" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>';
-  s+='<text x="2" y="'+(Y(y1)+10)+'" class="ax">'+fmtY(y1)+'</text><text x="2" y="'+(Y(y0))+'" class="ax">'+fmtY(y0)+'</text>';
-  s+='<text x="'+p.l+'" y="'+(H-5)+'" class="ax">'+new Date(x0).toISOString().slice(0,7)+'</text><text x="'+(W-p.r)+'" y="'+(H-5)+'" text-anchor="end" class="ax">'+new Date(x1).toISOString().slice(0,7)+"</text>";
+  Object.keys(map).forEach(function(k){var c=PAL[i++%PAL.length];s+='<path d="'+map[k].map(function(r,j){return(j?"L":"M")+X(Date.parse(r[0])).toFixed(1)+" "+Y(r[1]).toFixed(1)}).join("")+'" fill="none" stroke="'+c+'" stroke-width="2"/>';leg+='<span><i style="background:'+c+'"></i>'+k+"</span>"});
+  s+='<line class="xh" x1="0" y1="'+p.t+'" x2="0" y2="'+(H-p.b)+'" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/><text x="2" y="'+(Y(y1)+10)+'" class="ax">'+fmtY(y1)+'</text><text x="2" y="'+Y(y0)+'" class="ax">'+fmtY(y0)+'</text><text x="'+p.l+'" y="'+(H-5)+'" class="ax">'+new Date(x0).toISOString().slice(0,7)+'</text><text x="'+(W-p.r)+'" y="'+(H-5)+'" text-anchor="end" class="ax">'+new Date(x1).toISOString().slice(0,7)+"</text>";
   el.innerHTML='<svg viewBox="0 0 '+W+" "+H+'">'+s+'</svg><div class="leg">'+leg+"</div>";
   var svg=el.querySelector("svg"),xh=el.querySelector(".xh"),tip=$("#tip");
   svg.onmousemove=function(e){
-    var rect=svg.getBoundingClientRect(),mx=(e.clientX-rect.left)/rect.width*W;
+    var r=svg.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W;
     if(mx<p.l||mx>W-p.r){xh.setAttribute("visibility","hidden");tip.style.display="none";return}
-    var targetT=x0+(mx-p.l)/(W-p.l-p.r)*(x1-x0);
-    xh.setAttribute("x1",mx);xh.setAttribute("x2",mx);xh.setAttribute("visibility","visible");
-    var html="",dLabel="";
-    Object.keys(map).forEach(function(k,idx){
-      var arr=map[k],best=arr[0],bd=Math.abs(Date.parse(arr[0][0])-targetT);
-      for(var j=1;j<arr.length;j++){var dd=Math.abs(Date.parse(arr[j][0])-targetT);if(dd<bd){bd=dd;best=arr[j]}}
-      if(best){dLabel=best[0].slice(0,10);html+='<div style="color:'+PAL[idx%PAL.length]+'"><strong>'+k+':</strong> '+fmtY(best[1])+'</div>'}
-    });
-    tip.innerHTML='<div style="font-weight:700;margin-bottom:2px">'+dLabel+'</div>'+html;
-    tip.style.display="block";tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY-10)+"px";
+    var tt=x0+(mx-p.l)/(W-p.l-p.r)*(x1-x0);xh.setAttribute("x1",mx);xh.setAttribute("x2",mx);xh.setAttribute("visibility","visible");
+    var html="",dl="";Object.keys(map).forEach(function(k,idx){var a=map[k],b=a[0],bd=Math.abs(Date.parse(a[0][0])-tt);for(var j=1;j<a.length;j++){var dd=Math.abs(Date.parse(a[j][0])-tt);if(dd<bd){bd=dd;b=a[j]}}if(b){dl=b[0].slice(0,10);html+='<div style="color:'+PAL[idx%PAL.length]+'"><strong>'+k+':</strong> '+fmtY(b[1])+'</div>'}});
+    tip.innerHTML='<strong>'+dl+'</strong>'+html;tip.style.display="block";tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY-10)+"px";
   };
   svg.onmouseleave=function(){xh.setAttribute("visibility","hidden");tip.style.display="none"};
 }
 
-function spark(a){
-  if(a.length<2)return"";
-  var W=170,H=32,v=a.map(function(r){return r[1]}),lo=Math.min.apply(0,v),hi=Math.max.apply(0,v);
-  return '<svg viewBox="0 0 '+W+" "+H+'"><path fill="none" stroke="var(--ac)" stroke-width="1.5" d="'+v.map(function(y,i){return(i?"L":"M")+(i/(v.length-1||1)*W).toFixed(1)+" "+(H-2-(y-lo)/(hi-lo||1)*(H-4)).toFixed(1)}).join("")+'"/></svg>';
+function renderSidebar(){
+  var seg=$("#v-seg").value,pt=$("#v-pt").value,part=$("#v-part").value;
+  var wt={A:1050,B:1200,C:1420,SUV:1750}[seg]+{ICE:0,PHEV:220,BEV:340}[pt];
+  var rows=part==="Full"?PART_MIX.Full[pt]:PART_MIX[part];
+  $("#v-summary").innerHTML="<strong>"+seg+"-Segment "+pt+"</strong> • Est. curb weight: <strong>~"+wt+" kg</strong> • View: "+part;
+  $("#v-mix").innerHTML=rows.map(function(r){
+    return '<div class="mix-row"><div class="mix-top"><span><strong>'+r[0]+'</strong></span><span>'+r[1]+'%</span></div><div class="mix-bar"><div class="mix-fill" style="width:'+r[1]+'%;background:var(--ac)"></div></div><div class="rec-note">Typical recycled content: <strong>'+r[2]+'%</strong></div></div>';
+  }).join("");
+}
+
+function renderCBAM(){
+  var mult=fxMult(),sym=curSym();
+  var ef=+$("#cbam-mat").value,qty=Math.max(0,+$("#cbam-qty").value||0),free=Math.min(100,Math.max(0,+$("#cbam-free").value||0));
+  var billable=ef*(1-free/100);
+  $("#eua-val").textContent=sym+fmt(EUA_EUR*mult);
+  $("#cbam-per-t").textContent=sym+fmt(billable*EUA_EUR*mult)+"/t";
+  $("#cbam-total").textContent=sym+fmt(billable*qty*EUA_EUR*mult);
+  $("#cbam-tco2").textContent=fmt(ef*qty)+" tCO₂";
 }
 
 function renderDetail(){
-  var box=$("#detail");
-  if(!selectedMat||!D.metals||!D.metals[selectedMat]){box.style.display="none";return}
-  var m=D.metals[selectedMat],mult=fxMult(),sym=curSym();
-  var unit=sym+"/"+m.unit.split("/").pop();
+  var box=$("#detail");if(!selectedMat||!D.metals||!D.metals[selectedMat]){box.style.display="none";return}
+  var m=D.metals[selectedMat],mult=fxMult(),sym=curSym(),unit=sym+"/"+m.unit.split("/").pop();
   var full=m.series.filter(function(r){return r[2]!=null}).map(function(r){return[r[0],r[2]*mult]});
-  var sl=full.filter(function(r){return inWin(r[0])});
-  var L=full[full.length-1][1],vals=sl.map(function(r){return r[1]});
+  var sl=full.filter(function(r){return inWin(r[0])}),L=full[full.length-1][1],vals=sl.map(function(r){return r[1]});
   $("#d-title").textContent=selectedMat+" — Trend & Procurement Outline";
-  $("#d-sub").textContent="Latest: "+full[full.length-1][0]+" • Converted to "+cur+" ("+unit+")";
+  $("#d-sub").textContent="Latest: "+full[full.length-1][0]+" • "+cur+" ("+unit+")";
   var mp={};mp[selectedMat]=sl;makeChart($("#d-chart"),mp,function(v){return sym+fmt(v)});
-  $("#d-stats").innerHTML=
-    '<div class="stat"><div class="lbl">Latest</div><div class="val">'+sym+fmt(L)+'</div></div>'+
-    '<div class="stat"><div class="lbl">1M Change</div><div class="val">'+chg("",full.length>=2?pct(L,full[full.length-2][1]):null)+'</div></div>'+
-    '<div class="stat"><div class="lbl">3M Change</div><div class="val">'+chg("",full.length>=4?pct(L,full[full.length-4][1]):null)+'</div></div>'+
-    '<div class="stat"><div class="lbl">1Y Change</div><div class="val">'+chg("",full.length>=13?pct(L,full[full.length-13][1]):null)+'</div></div>'+
-    '<div class="stat"><div class="lbl">Window Low</div><div class="val">'+(vals.length?sym+fmt(Math.min.apply(0,vals)):"—")+'</div></div>'+
-    '<div class="stat"><div class="lbl">Window High</div><div class="val">'+(vals.length?sym+fmt(Math.max.apply(0,vals)):"—")+'</div></div>';
-  var inf=OUTLINES[selectedMat];
-  $("#d-outline").innerHTML=inf?'<p><strong>Uses:</strong> '+inf.uses+'</p><p><strong>Drivers:</strong> '+inf.drivers+'</p>':'<p>No outline added yet.</p>';
+  $("#d-stats").innerHTML='<div class="stat"><div class="lbl">Latest</div><div class="val">'+sym+fmt(L)+'</div></div><div class="stat"><div class="lbl">1M</div><div class="val">'+chg("",full.length>=2?pct(L,full[full.length-2][1]):null)+'</div></div><div class="stat"><div class="lbl">1Y</div><div class="val">'+chg("",full.length>=13?pct(L,full[full.length-13][1]):null)+'</div></div><div class="stat"><div class="lbl">Window Low</div><div class="val">'+(vals.length?sym+fmt(Math.min.apply(0,vals)):"—")+'</div></div><div class="stat"><div class="lbl">Window High</div><div class="val">'+(vals.length?sym+fmt(Math.max.apply(0,vals)):"—")+'</div></div>';
+  var inf=OUTLINES[selectedMat];$("#d-outline").innerHTML=inf?'<p><strong>Uses:</strong> '+inf.uses+'</p><p><strong>Drivers:</strong> '+inf.drivers+'</p>':'';
   box.style.display="block";
 }
 
 function render(){
   var mult=fxMult(),sym=curSym();
+  // 1. Raw Materials
   var h="";Object.keys(D.metals||{}).forEach(function(n){
-    var m=D.metals[n],full=m.series.filter(function(r){return r[2]!=null}).map(function(r){return[r[0],r[2]*mult]});
-    if(full.length<13)return;
-    var L=full[full.length-1][1],sl=full.filter(function(r){return inWin(r[0])}),act=n===selectedMat?" active":"";
-    h+='<div class="card mat-card'+act+'" data-mat="'+n+'"><div class="k">'+n+' ('+sym+'/'+m.unit.split("/").pop()+')</div><div class="v">'+sym+fmt(L)+'</div><div class="ch">'+chg("MoM",pct(L,full[full.length-2][1]))+" &nbsp; "+chg("YoY",pct(L,full[full.length-13][1]))+'</div>'+spark(sl)+'<div class="k">'+full[full.length-1][0]+' • click</div></div>';
+    var m=D.metals[n],full=m.series.filter(function(r){return r[2]!=null}).map(function(r){return[r[0],r[2]*mult]});if(full.length<13)return;
+    var L=full[full.length-1][1],sl=full.filter(function(r){return inWin(r[0])}).map(function(r){return r[1]});
+    h+='<div class="card mat-card'+(n===selectedMat?" active":"")+'" data-mat="'+n+'"><div class="k">'+n+' ('+sym+'/'+m.unit.split("/").pop()+')</div><div class="v">'+sym+fmt(L)+'</div><div class="ch">'+chg("MoM",pct(L,full[full.length-2][1]))+" &nbsp; "+chg("YoY",pct(L,full[full.length-13][1]))+'</div>'+spark(sl)+'<div class="k">'+full[full.length-1][0]+'</div></div>';
   });
   $("#cards").innerHTML=h;
-  document.querySelectorAll(".mat-card").forEach(function(el){el.onclick=function(){selectedMat=el.dataset.mat;render();$("#detail").scrollIntoView({behavior:"smooth",block:"nearest"})}});
+  document.querySelectorAll(".mat-card").forEach(function(el){el.onclick=function(){selectedMat=el.dataset.mat;render()}});
   renderDetail();
 
-  // EV materials
-  var eh="",usdToEur=(D.fx_rates&&D.fx_rates.USD)?1/D.fx_rates.USD:0.92;
-  ((EV&&Object.keys(EV.materials||{}))||[]).forEach(function(n){
-    var x=EV.materials[n],val=x.latest_usd*usdToEur*mult;
-    eh+='<div class="card"><div class="k">'+n+' ('+sym+'/'+x.unit.split("/").pop()+')</div><div class="v">'+sym+fmt(val)+'</div><div class="ch">'+chg("YoY",x.yoy_pct)+'</div><div class="k">'+x.note+'</div></div>';
+  // 2. Labour Cards
+  var lh="";((LB&&LB.countries)||[]).forEach(function(c){
+    lh+='<div class="card"><div class="k">'+c.country+' ('+c.code+') • '+c.group+'</div><div class="v">'+sym+fmt(c.eur_hr*mult)+'/hr</div><div class="ch">'+chg("YoY",c.yoy_pct)+'</div>'+spark(c.hist||[])+'</div>';
   });
-  $("#ev-cards").innerHTML=eh||"<div class='k'>Add data/ev_materials.json</div>";
+  $("#labour-cards").innerHTML=lh;
+  var lb={};Object.keys(D.labour_lci||{}).forEach(function(g){lb[g==="EU27_2020"?"EU27":g]=D.labour_lci[g].map(function(r){return[r[0].replace("-Q1","-01").replace("-Q2","-04").replace("-Q3","-07").replace("-Q4","-10"),r[1]]}).filter(function(r){return inWin(r[0])})});
+  makeChart($("#labour-idx"),lb,fmt);
 
-  // Steel & Auto Prod
+  // 3. Energy Cards
+  var ed=(D.energy&&D.energy[enMode])||{},eh="";
+  Object.keys(ed).forEach(function(g){
+    var s=ed[g];if(!s||!s.length)return;
+    var L=s[s.length-1][1]*mult,prev=s.length>=3?s[s.length-3][1]*mult:null;
+    eh+='<div class="card"><div class="k">'+(g==="EU27_2020"?"EU27":g)+' • '+(enMode==="electricity"?"Electricity":"Gas")+'</div><div class="v">'+sym+L.toFixed(3)+'/kWh</div><div class="ch">'+chg("YoY",prev?pct(L,prev):null)+'</div>'+spark(s.slice(-6).map(function(r){return r[1]*mult}))+'<div class="k">'+s[s.length-1][0]+'</div></div>';
+  });
+  $("#energy-cards").innerHTML=eh||"<div class='k'>Run Update data workflow to load Eurostat energy rates.</div>";
+
+  // 4. CBAM
+  renderCBAM();
+
+  // 5. Logistics (2 Clean Rows)
+  var usdToEur=(D.fx_rates&&D.fx_rates.USD)?1/D.fx_rates.USD:0.94;
+  var frh="",lanes=(F&&F.lanes)||{};
+  Object.keys(lanes).forEach(function(k){
+    var x=lanes[k],val=x.latest_usd*usdToEur*mult;
+    frh+='<div class="card"><div class="k">'+k+'</div><div class="v">'+sym+fmt(val)+'/FEU</div><div class="ch">'+chg("YoY",x.yoy_pct)+'</div>'+spark((x.series||[]).map(function(r){return r[1]}))+'<div class="k">'+(F.updated||"")+' • 40ft spot</div></div>';
+  });
+  $("#fr-cards").innerHTML=frh||"<div class='k'>Add data/freight.json</div>";
+
+  var ckh="";Object.keys(D.chokepoints||{}).forEach(function(n){
+    var c=D.chokepoints[n],b=c.baseline.n_total||1,s=c.series,last=s[s.length-1][1],ratio=last/b*100;
+    var badge=ratio<70?'<span class="badge red">Severely Down</span>':ratio>115?'<span class="badge amb">Rerouted Up</span>':'<span class="badge grn">Normal</span>';
+    ckh+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k"><strong>'+n+'</strong></span>'+badge+'</div><div class="v">'+Math.round(ratio)+'% <span class="k">of 2023</span></div><div class="k" style="margin-bottom:4px">'+fmt(last)+' ships/day</div>'+bars(c.annual||{},b)+'</div>';
+  });
+  $("#ck-cards").innerHTML=ckh;
+
+  // 6. Steel & Auto Prod
   var st={},ap={};
   Object.keys(D.steel_ppi||{}).forEach(function(g){st[g==="EU27_2020"?"EU27":g]=D.steel_ppi[g].filter(function(r){return inWin(r[0])})});
   Object.keys(D.auto_prod||{}).forEach(function(g){ap[g==="EU27_2020"?"EU27":g]=D.auto_prod[g].filter(function(r){return inWin(r[0])})});
   makeChart($("#steel"),st,fmt);makeChart($("#autoprod"),ap,fmt);
-
-  // Energy
-  var elc={},gs={};
-  Object.keys((D.energy&&D.energy.electricity)||{}).forEach(function(g){elc[g==="EU27_2020"?"EU27":g]=D.energy.electricity[g].map(function(r){return[r[0].replace("-S1","-01").replace("-S2","-07"),r[1]*mult]}).filter(function(r){return inWin(r[0])})});
-  Object.keys((D.energy&&D.energy.gas)||{}).forEach(function(g){gs[g==="EU27_2020"?"EU27":g]=D.energy.gas[g].map(function(r){return[r[0].replace("-S1","-01").replace("-S2","-07"),r[1]*mult]}).filter(function(r){return inWin(r[0])})});
-  makeChart($("#elec"),elc,function(v){return sym+v.toFixed(3)});makeChart($("#gas"),gs,function(v){return sym+v.toFixed(3)});
-
-  // Labour
-  var lb={};
-  Object.keys(D.labour_lci||{}).forEach(function(g){lb[g==="EU27_2020"?"EU27":g]=D.labour_lci[g].map(function(r){return[r[0].replace("-Q1","-01").replace("-Q2","-04").replace("-Q3","-07").replace("-Q4","-10"),r[1]]}).filter(function(r){return inWin(r[0])})});
-  makeChart($("#labour-idx"),lb,fmt);
-  var lt='<tr><th>Country</th><th>Region</th><th>Indicative Labour ('+sym+'/hr)</th></tr>';
-  ((LB&&LB.countries)||[]).forEach(function(c){lt+='<tr><td>'+c.country+'</td><td>'+c.group+'</td><td><strong>'+sym+fmt(c.eur_hr*mult)+'</strong></td></tr>'});
-  $("#labour-tbl").innerHTML=lt;
-
-  // Unified Logistics Table (2022–2026)
-  var yrs=["2022","2023","2024","2025","2026"];
-  var la='<tr><th>Corridor / Index</th>'+yrs.map(function(y){return'<th>'+y+'</th>'}).join("")+'<th>Baseline</th></tr>';
-  Object.keys(D.chokepoints||{}).forEach(function(n){
-    var c=D.chokepoints[n],b=c.baseline.n_total||1,ann=c.annual||{};
-    la+='<tr><td>'+n+' (ships/day)</td>'+yrs.map(function(y){return'<td>'+(ann[y]!=null?ann[y]+' <span class="k">('+Math.round(ann[y]/b*100)+'%)</span>':'—')+'</td>'}).join("")+'<td>'+fmt(b)+'</td></tr>';
-  });
-  var lanes=(F&&F.lanes)||{};
-  Object.keys(lanes).forEach(function(k){
-    var byY={};lanes[k].forEach(function(r){var y=r[0].slice(0,4);byY[y]=byY[y]||[];byY[y].push(r[1])});
-    la+='<tr><td><strong>'+k+'</strong> (idx)</td>'+yrs.map(function(y){var arr=byY[y];return'<td>'+(arr?Math.round(arr.reduce(function(a,b){return a+b},0)/arr.length):'—')+'</td>'}).join("")+'<td>100</td></tr>';
-  });
-  $("#log-annual").innerHTML=la;
-
-  var ov={};
-  if(D.chokepoints&&D.chokepoints["Suez Canal"]){
-    var sc=D.chokepoints["Suez Canal"],b=sc.baseline.n_total||1;
-    ov["Suez Canal (% of baseline)"]=sc.series.filter(function(r){return inWin(r[0])}).map(function(r){return[r[0],r[1]/b*100]});
-  }
-  if(lanes["Asia → North Europe (Fronthaul)"])ov["Asia → North Europe Rate Index"]=lanes["Asia → North Europe (Fronthaul)"].filter(function(r){return inWin(r[0])});
-  makeChart($("#ov-chart"),ov,function(v){return Math.round(v)+"%"});
-  var fr={};Object.keys(lanes).forEach(function(k){fr[k]=lanes[k].filter(function(r){return inWin(r[0])})});
-  makeChart($("#fr-chart"),fr,function(v){return Math.round(v)+"%"});
-}
-
-function updateLabels(){
-  $("#from-lbl").textContent=allMonths[fromIdx]||"";
-  $("#to-lbl").textContent=allMonths[toIdx]||"";
 }
 
 function init(){
-  $("#gen").textContent=D.generated?"Updated "+String(D.generated).slice(0,10)+".":"";
-  var sel=$("#cur-sel"),list=Object.keys(D.fx_rates||{EUR:1});
-  if(list.indexOf("EUR")<0)list.unshift("EUR");
+  $("#gen").textContent=D.generated?"Data updated "+String(D.generated).slice(0,10)+".":"";
+  var sel=$("#cur-sel"),list=Object.keys(D.fx_rates||{EUR:1});if(list.indexOf("EUR")<0)list.unshift("EUR");
   sel.innerHTML=list.map(function(c){return'<option value="'+c+'">'+c+' ('+(SYMS[c]||c)+')</option>'}).join("");
   sel.value="EUR";sel.onchange=function(){cur=sel.value;render()};
-
-  var ms=new Set();
-  Object.keys(D.metals||{}).forEach(function(n){D.metals[n].series.forEach(function(r){ms.add(r[0].slice(0,7))})});
+  var ms=new Set();Object.keys(D.metals||{}).forEach(function(n){D.metals[n].series.forEach(function(r){ms.add(r[0].slice(0,7))})});
   allMonths=Array.from(ms).sort();
-  var sf=$("#s-from"),st=$("#s-to");
-  sf.max=st.max=Math.max(0,allMonths.length-1);
-  fromIdx=Math.max(0,allMonths.length-36);toIdx=allMonths.length-1;
-  sf.value=fromIdx;st.value=toIdx;updateLabels();
-  sf.oninput=function(){fromIdx=Math.min(+sf.value,toIdx-1);sf.value=fromIdx;updateLabels();render()};
-  st.oninput=function(){toIdx=Math.max(+st.value,fromIdx+1);st.value=toIdx;updateLabels();render()};
-  document.querySelectorAll(".bar button").forEach(function(b){
-    b.onclick=function(){
-      document.querySelectorAll(".bar button").forEach(function(x){x.classList.remove("on")});
-      b.classList.add("on");var n=+b.dataset.r;
-      toIdx=allMonths.length-1;fromIdx=n>=999?0:Math.max(0,allMonths.length-n);
-      sf.value=fromIdx;st.value=toIdx;updateLabels();render();
-    };
-  });
+  var sf=$("#s-from"),st=$("#s-to");sf.max=st.max=Math.max(0,allMonths.length-1);
+  fromIdx=Math.max(0,allMonths.length-36);toIdx=allMonths.length-1;sf.value=fromIdx;st.value=toIdx;
+  function updLbl(){$("#from-lbl").textContent=allMonths[fromIdx]||"";$("#to-lbl").textContent=allMonths[toIdx]||""}
+  updLbl();
+  sf.oninput=function(){fromIdx=Math.min(+sf.value,toIdx-1);sf.value=fromIdx;updLbl();render()};
+  st.oninput=function(){toIdx=Math.max(+st.value,fromIdx+1);st.value=toIdx;updLbl();render()};
+  document.querySelectorAll(".bar button[data-r]").forEach(function(b){b.onclick=function(){document.querySelectorAll(".bar button[data-r]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");var n=+b.dataset.r;toIdx=allMonths.length-1;fromIdx=n>=999?0:Math.max(0,allMonths.length-n);sf.value=fromIdx;st.value=toIdx;updLbl();render()}});
+  document.querySelectorAll(".en-btn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".en-btn").forEach(function(x){x.classList.remove("on")});b.classList.add("on");enMode=b.dataset.en;render()}});
+  ["#cbam-mat","#cbam-qty","#cbam-free"].forEach(function(id){$(id).oninput=renderCBAM});
+  ["#v-seg","#v-pt","#v-part"].forEach(function(id){$(id).onchange=renderSidebar});
   $("#d-close").onclick=function(){selectedMat=null;render()};
-  render();
+  renderSidebar();render();
 }
 
 Promise.all([
   fetch("data/data.json").then(function(r){return r.json()}),
   fetch("data/freight.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
-  fetch("data/ev_materials.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
   fetch("data/labour_manual.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})
-]).then(function(res){D=res[0];F=res[1];EV=res[2];LB=res[3];init()}).catch(function(){$("#msg").textContent="Run the Update data workflow in Actions first."});
+]).then(function(res){D=res[0];F=res[1];LB=res[2];init()}).catch(function(){$("#msg").textContent="Run the Update data workflow in Actions first."});
 </script></body></html>
