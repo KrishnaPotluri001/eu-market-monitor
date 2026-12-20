@@ -3,29 +3,62 @@
 <title>European Manufacturing Market Monitor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2328;--mut:#667;--bd:#dcd9d0;--ac:#0b6e4f;--up:#c2410c}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2126;--tx:#e8e6e1;--mut:#9aa;--bd:#33373d;--ac:#4cc29a;--up:#fb923c}}
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2328;--mut:#667;--bd:#dcd9d0;--ac:#0b6e4f;--up:#c2410c;--hl:#f0efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2126;--tx:#e8e6e1;--mut:#9aa;--bd:#33373d;--ac:#4cc29a;--up:#fb923c;--hl:#272b31}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1040px;margin:auto}
-h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:28px 0 4px}p.s{color:var(--mut);margin:0 0 10px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:28px 0 4px}h3{font-size:16px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.grid-wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px;margin-bottom:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.mat-card{cursor:pointer;transition:border-color .15s,transform .1s}
+.mat-card:hover{border-color:var(--ac);transform:translateY(-1px)}
+.mat-card.active{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
 .k{font-size:12px;color:var(--mut)}.v{font-size:20px;font-weight:650}.ch{font-size:12px}.up{color:var(--up)}.dn{color:var(--ac)}
 svg{width:100%;height:auto;display:block}.ax{font-size:10px;fill:var(--mut)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.bar button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;cursor:pointer}.bar button.on{border-color:var(--ac);color:var(--ac)}
+.bar button,.cur-btn{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;cursor:pointer}
+.bar button.on,.cur-btn.on{border-color:var(--ac);color:var(--ac);font-weight:600}
 table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--bd)}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--mut)}
 #demo{background:#fde68a;color:#422;padding:8px 12px;border-radius:8px;margin:10px 0;display:none}
+#detail{margin-top:12px;display:none;padding:16px}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.d-actions{display:flex;gap:6px;align-items:center}
+.close-btn{background:transparent;border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;font-size:13px}
+.close-btn:hover{color:var(--tx);border-color:var(--tx)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--hl);border-radius:8px;padding:8px 10px}
+.stat .lbl{font-size:11px;color:var(--mut)}.stat .val{font-size:15px;font-weight:650;margin-top:2px}
+.outline{background:var(--hl);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14px}
+.outline p{margin:4px 0}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--hl);color:var(--mut);margin-left:4px}
 footer{color:var(--mut);font-size:12px;margin:30px 0 10px}
 </style></head><body>
 <h1>European Manufacturing Market Monitor</h1>
-<p class="s">Raw materials in EUR, European steel prices and shipping corridor disruption, from free public data. <span id="gen"></span></p>
+<p class="s">Raw materials in EUR, European steel prices, shipping corridors and container freight indices. <span id="gen"></span></p>
 <div id="demo">DEMO DATA: synthetic numbers for layout only. Run fetch_data.py to load real data.</div>
 <div id="msg"></div>
 <div class="bar">Range: <button data-r="12">1Y</button> <button data-r="36" class="on">3Y</button> <button data-r="999">Max</button></div>
 
 <h2>Raw materials (EUR)</h2>
-<p class="s">Monthly average, converted with the ECB EUR/USD monthly rate. Orange = price up vs a year ago (a cost headwind for buyers).</p>
+<p class="s">Click any material card to inspect its full trend, EUR vs USD comparison, and procurement outline. Orange = price up vs a year ago.</p>
 <div class="grid" id="cards"></div>
+
+<div class="card" id="detail">
+  <div class="d-head">
+    <div>
+      <h3 id="d-title"></h3>
+      <div class="k" id="d-sub"></div>
+    </div>
+    <div class="d-actions">
+      <button class="cur-btn on" data-cur="eur">EUR</button>
+      <button class="cur-btn" data-cur="usd">USD</button>
+      <button class="close-btn" id="d-close">Close ×</button>
+    </div>
+  </div>
+  <div id="d-chart"></div>
+  <div class="stats" id="d-stats"></div>
+  <div class="outline" id="d-outline"></div>
+</div>
 
 <h2>European steel producer prices</h2>
 <p class="s">Eurostat producer price index, iron and steel and ferro-alloys (2021 = 100), by country. An index of selling prices, not a spot €/tonne quote.</p>
@@ -36,33 +69,128 @@ footer{color:var(--mut);font-size:12px;margin:30px 0 10px}
 <div class="card"><div id="ck"></div></div>
 <div class="card" style="margin-top:10px"><table id="ckt"></table></div>
 
-<footer>Sources: World Bank Commodity Price Data (Pink Sheet, CC BY 4.0); ECB euro foreign exchange reference rates; Eurostat producer prices (sts_inpp_m) via DBnomics; IMF PortWatch. Indicative information only, not trading or procurement advice.</footer>
+<h2>Container freight rates (Index, Jan–Oct 2023 = 100)</h2>
+<p class="s">Fronthaul and backhaul rate indices loaded from <code>data/freight.json</code> (sample baseline shown until you update it). <span id="fr-gen"></span></p>
+<div class="grid-wide" id="fr-cards"></div>
+<div class="card"><div id="fr-chart"></div></div>
+
+<h2>Disruption vs. freight rate overlay</h2>
+<p class="s">Comparing Suez Canal weekly transits (% of baseline) against Asia → North Europe container rates (% of baseline) on the same timeline.</p>
+<div class="card"><div id="ov-chart"></div></div>
+
+<footer>Sources: World Bank Commodity Price Data (Pink Sheet, CC BY 4.0); ECB euro foreign exchange reference rates; Eurostat producer prices (sts_inpp_m) via DBnomics; IMF PortWatch; Container rate index via <code>data/freight.json</code>. Indicative information only, not trading or procurement advice.</footer>
 <script>
-var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2","#db2777","#475569"],D,range=36,$=function(s){return document.querySelector(s)};
+var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2","#db2777","#475569"],D,F,range=36,selectedMat=null,selCur="eur",$=function(s){return document.querySelector(s)};
+
+var OUTLINES={
+  "Aluminium":{uses:"Automotive lightweight structures, EV battery housings, castings, packaging, and construction extrusions.",drivers:"Highly energy-intensive smelting (electricity is a major cost share), alumina supply, China production caps, and EU CBAM/carbon costs.",watch:"Compare LME price trends with European regional premiums and energy price swings."},
+  "Copper":{uses:"Wiring harnesses, EV motors, charging infrastructure, power grids, electronics, and plumbing.",drivers:"Global industrial demand, mine supply disruptions (especially South America), China stimulus, and energy-transition electrification.",watch:"Often used as a bellwether for global manufacturing health; sensitive to inventories and smelter treatment charges."},
+  "Iron ore":{uses:"Primary raw material for blast-furnace steelmaking (flat steel, structural steel, automotive body sheets).",drivers:"Chinese steel output and property demand, Australian/Brazilian mine output, and bulk dry-shipping freight rates.",watch:"Pair with the Eurostat steel PPI below to see whether steelmakers are passing ore cost drops through to European buyers."},
+  "Lead":{uses:"12V automotive starter/auxiliary batteries (including hybrids and EVs), industrial backup power, and radiation shielding.",drivers:"Battery replacement cycles (winter demand spikes), recycled secondary lead supply, and environmental regulations.",watch:"A large share of European lead comes from recycling, so scrap availability often buffers raw mine swings."},
+  "Nickel":{uses:"Stainless steel alloys (the largest share), high-energy EV battery cathodes (NMC), and corrosion-resistant plating.",drivers:"Indonesian supply expansion, stainless steel production rates, and EV battery chemistry shifts (LFP vs NMC).",watch:"Prices can swing sharply on export policy changes and LME vs. Class 2 nickel spreads."},
+  "Tin":{uses:"Electronics soldering (PCBs, automotive ECUs, sensors), tinplate packaging, and chemical stabilizers.",drivers:"Concentrated supply (Myanmar, Indonesia, China), semiconductor/electronics demand cycles, and export licensing.",watch:"Small total market size means localized supply outages can cause sudden price spikes."},
+  "Zinc":{uses:"Galvanizing steel to prevent rust (automotive bodies, guardrails, construction) and die-casting alloys.",drivers:"European smelter power costs, construction and auto production volumes, and zinc concentrate supply.",watch:"Key cost driver for galvanized steel surcharges in Europe."},
+  "Rubber":{uses:"Tires, engine/suspension mounts, hoses, seals, weatherstripping, and conveyor belts.",drivers:"Weather and harvests in Southeast Asia (Thailand, Indonesia, Malaysia), crude oil prices (affecting synthetic rubber substitutes), and auto production.",watch:"Monitor shipping lane disruptions from Asia to Europe alongside the spot price."},
+  "Platinum":{uses:"Catalytic converters (especially diesel and hybrid exhaust systems), hydrogen fuel cells/electrolyzers, and industrial catalysts.",drivers:"South African mining output and power stability, automotive emission standards, and hydrogen/industrial investment.",watch:"Hybrid vehicle demand can support prices even as pure-EV adoption grows."}
+};
+
 function cut(a,m,wk){var n=Math.round(wk?m*4.35:m);return a.slice(-n)}
 function fmt(v){return Math.abs(v)>=1000?Math.round(v).toLocaleString("en-BE"):(+v.toFixed(2)).toLocaleString("en-BE")}
-function chart(el,map,f){var W=680,H=230,p={l:46,r:10,t:10,b:22},all=[];
- Object.keys(map).forEach(function(k){all=all.concat(map[k])});if(!all.length){el.innerHTML="";return}
+function chart(el,map,f){var W=680,H=230,p={l:52,r:10,t:10,b:22},all=[];
+ Object.keys(map).forEach(function(k){all=all.concat(map[k])});if(!all.length){el.innerHTML="<div class='k'>No data available for this range.</div>";return}
  var xs=all.map(function(a){return Date.parse(a[0])}),ys=all.map(function(a){return a[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(y0===y1){y0-=1;y1+=1}
  var X=function(t){return p.l+(t-x0)/(x1-x0||1)*(W-p.l-p.r)},Y=function(v){return H-p.b-(v-y0)/(y1-y0)*(H-p.t-p.b)},s="",leg="",i=0;
- Object.keys(map).forEach(function(k){var c=PAL[i++%PAL.length];s+='<path d="'+map[k].map(function(r,j){return(j?"L":"M")+X(Date.parse(r[0])).toFixed(1)+" "+Y(r[1]).toFixed(1)}).join("")+'" fill="none" stroke="'+c+'" stroke-width="1.8"/>';leg+='<span><i style="background:'+c+'"></i>'+k+"</span>"});
+ Object.keys(map).forEach(function(k){var c=PAL[i++%PAL.length];s+='<path d="'+map[k].map(function(r,j){return(j?"L":"M")+X(Date.parse(r[0])).toFixed(1)+" "+Y(r[1]).toFixed(1)}).join("")+'" fill="none" stroke="'+c+'" stroke-width="2"/>';leg+='<span><i style="background:'+c+'"></i>'+k+"</span>"});
  s+='<text x="2" y="'+(Y(y1)+10)+'" class="ax">'+f(y1)+'</text><text x="2" y="'+Y(y0)+'" class="ax">'+f(y0)+'</text><text x="'+p.l+'" y="'+(H-5)+'" class="ax">'+new Date(x0).toISOString().slice(0,7)+'</text><text x="'+(W-p.r)+'" y="'+(H-5)+'" text-anchor="end" class="ax">'+new Date(x1).toISOString().slice(0,7)+"</text>";
  el.innerHTML='<svg viewBox="0 0 '+W+" "+H+'">'+s+'</svg><div class="leg">'+leg+"</div>"}
-function spark(a){var W=170,H=34,v=a.map(function(r){return r[2]}),lo=Math.min.apply(0,v),hi=Math.max.apply(0,v);
+function spark(a,idx){var W=170,H=34,v=a.map(function(r){return r[idx]}),lo=Math.min.apply(0,v),hi=Math.max.apply(0,v);
  return '<svg viewBox="0 0 '+W+" "+H+'"><path fill="none" stroke="var(--ac)" stroke-width="1.5" d="'+v.map(function(y,i){return(i?"L":"M")+(i/(v.length-1||1)*W).toFixed(1)+" "+(H-2-(y-lo)/(hi-lo||1)*(H-4)).toFixed(1)}).join("")+'"/></svg>'}
 function pct(a,b){return b?(a/b-1)*100:null}
-function chg(l,p){return p===null?"":'<span class="'+(p>0.05?"up":p<-0.05?"dn":"")+'">'+l+" "+(p>0?"+":"")+p.toFixed(1)+"%</span>"}
+function chg(l,p){return p===null?"":'<span class="'+(p>0.05?"up":p<-0.05?"dn":"")+'">'+(l?l+" ":"")+(p>0?"+":"")+p.toFixed(1)+"%</span>"}
+
+function renderDetail(){
+ var box=$("#detail");
+ if(!selectedMat || !D.metals[selectedMat]){box.style.display="none";return}
+ var m=D.metals[selectedMat],idx=selCur==="eur"?2:1,sym=selCur==="eur"?"€":"$";
+ var unit=sym+"/"+m.unit.split("/").pop();
+ var full=m.series.filter(function(r){return r[idx]!=null});
+ var sliced=cut(full,range);
+ if(!sliced.length){box.style.display="none";return}
+ var latest=full[full.length-1][idx];
+ var mom=full.length>=2?pct(latest,full[full.length-2][idx]):null;
+ var qoq=full.length>=4?pct(latest,full[full.length-4][idx]):null;
+ var yoy=full.length>=13?pct(latest,full[full.length-13][idx]):null;
+ var vals=sliced.map(function(r){return r[idx]});
+ var hi=Math.max.apply(0,vals),lo=Math.min.apply(0,vals);
+ var rangeLabel=range===12?"1Y":range===36?"3Y":"Max";
+ var map={};map[selectedMat+" ("+unit+")"]=sliced.map(function(r){return[r[0],r[idx]]});
+ $("#d-title").textContent=selectedMat+" — Trend & Procurement Outline";
+ $("#d-sub").textContent="Latest: "+full[full.length-1][0]+" • Showing "+rangeLabel+" range in "+selCur.toUpperCase()+" ("+unit+")";
+ chart($("#d-chart"),map,function(v){return sym+fmt(v)});
+ $("#d-stats").innerHTML=
+   '<div class="stat"><div class="lbl">Latest ('+unit+')</div><div class="val">'+sym+fmt(latest)+'</div></div>'+
+   '<div class="stat"><div class="lbl">1M Change</div><div class="val">'+chg("",mom)+'</div></div>'+
+   '<div class="stat"><div class="lbl">3M Change</div><div class="val">'+chg("",qoq)+'</div></div>'+
+   '<div class="stat"><div class="lbl">1Y Change</div><div class="val">'+chg("",yoy)+'</div></div>'+
+   '<div class="stat"><div class="lbl">'+rangeLabel+' Low</div><div class="val">'+sym+fmt(lo)+'</div></div>'+
+   '<div class="stat"><div class="lbl">'+rangeLabel+' High</div><div class="val">'+sym+fmt(hi)+'</div></div>';
+ var info=OUTLINES[selectedMat];
+ $("#d-outline").innerHTML=info?
+   '<p><strong>Primary uses:</strong> '+info.uses+'</p>'+
+   '<p><strong>Key price drivers:</strong> '+info.drivers+'</p>'+
+   '<p><strong>What buyers watch:</strong> '+info.watch+'</p>':
+   '<p>No outline added for this material yet.</p>';
+ box.style.display="block";
+}
+
+function renderFreight(){
+ var lanes=(F&&F.lanes)||{};
+ $("#fr-gen").textContent=F&&F.updated?"Updated "+F.updated+".":"";
+ var fc="",map={};
+ Object.keys(lanes).forEach(function(k){
+   var s=lanes[k];if(!s.length)return;
+   var L=s[s.length-1][1],prev=s.length>1?s[s.length-2][1]:null;
+   var base=s[0][1];
+   fc+='<div class="card"><div class="k">'+k+'</div><div class="v">'+fmt(L)+'</div><div class="ch">'+chg("vs prev",pct(L,prev))+' &nbsp; '+chg("vs base",pct(L,base))+'</div>'+spark(s,1)+'<div class="k">'+s[s.length-1][0]+'</div></div>';
+   map[k]=s;
+ });
+ $("#fr-cards").innerHTML=fc||"<div class='k'>Add data/freight.json to display container freight lanes.</div>";
+ chart($("#fr-chart"),map,function(v){return Math.round(v)+"%"});
+ var ov={};
+ if(D&&D.chokepoints&&D.chokepoints["Suez Canal"]){
+   var sc=D.chokepoints["Suez Canal"],b=sc.baseline.n_total||1;
+   ov["Suez Canal Transits (% of baseline)"]=cut(sc.series,range,1).map(function(r){return[r[0],r[1]/b*100]});
+ }
+ if(lanes["Asia → North Europe (Fronthaul)"]){
+   ov["Asia → North Europe Freight Index"]=lanes["Asia → North Europe (Fronthaul)"];
+ }
+ chart($("#ov-chart"),ov,function(v){return Math.round(v)+"%"});
+}
+
 function render(){
  var h="";Object.keys(D.metals||{}).forEach(function(n){var m=D.metals[n],s=m.series.filter(function(r){return r[2]!=null});if(s.length<14)return;
-  var L=s[s.length-1][2],c=cut(s,range);h+='<div class="card"><div class="k">'+n+" (€/"+m.unit.split("/").pop()+")</div><div class=\"v\">"+fmt(L)+'</div><div class="ch">'+chg("MoM",pct(L,s[s.length-2][2]))+" &nbsp; "+chg("YoY",pct(L,s[s.length-13][2]))+"</div>"+spark(c)+'<div class="k">'+s[s.length-1][0]+"</div></div>"});
+  var L=s[s.length-1][2],c=cut(s,range),act=n===selectedMat?" active":"";
+  h+='<div class="card mat-card'+act+'" data-mat="'+n+'"><div class="k">'+n+" (€/"+m.unit.split("/").pop()+")</div><div class=\"v\">"+fmt(L)+'</div><div class="ch">'+chg("MoM",pct(L,s[s.length-2][2]))+" &nbsp; "+chg("YoY",pct(L,s[s.length-13][2]))+"</div>"+spark(c,2)+'<div class="k">'+s[s.length-1][0]+" • click for trend</div></div>"});
  $("#cards").innerHTML=h;
+ document.querySelectorAll(".mat-card").forEach(function(el){
+   el.onclick=function(){selectedMat=el.dataset.mat;render();$("#detail").scrollIntoView({behavior:"smooth",block:"nearest"});};
+ });
+ renderDetail();
  var st={};Object.keys(D.steel_ppi||{}).forEach(function(g){st[g==="EU27_2020"?"EU27":g]=cut(D.steel_ppi[g],range)});chart($("#steel"),st,fmt);
  var ck={},t='<tr><th>Chokepoint</th><th>Last 4 weeks vs baseline</th><th>Last week (ships/day)</th></tr>';
  Object.keys(D.chokepoints||{}).forEach(function(n){var c=D.chokepoints[n],b=c.baseline.n_total||1,s=c.series;
   ck[n]=cut(s,range,1).map(function(r){return[r[0],r[1]/b*100]});var l4=s.slice(-4).reduce(function(a,r){return a+r[1]},0)/Math.min(4,s.length);
   t+="<tr><td>"+n+"</td><td>"+chg("",pct(l4,b))+"</td><td>"+fmt(s[s.length-1][1])+"</td></tr>"});
- chart($("#ck"),ck,function(v){return Math.round(v)+"%"});$("#ckt").innerHTML=t}
+ chart($("#ck"),ck,function(v){return Math.round(v)+"%"});$("#ckt").innerHTML=t;
+ renderFreight();
+}
+
 function init(){if(D.demo)$("#demo").style.display="block";$("#gen").textContent=D.demo?"":"Updated "+String(D.generated).slice(0,10)+".";render()}
 document.querySelectorAll(".bar button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".bar button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");range=+b.dataset.r;if(D)render()}});
-fetch("data/data.json").then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch("data/demo.json").then(function(r){return r.json()})}).then(function(d){D=d;init()}).catch(function(){$("#msg").textContent="No data yet. Run fetch_data.py (see README)."});
+document.querySelectorAll(".cur-btn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".cur-btn").forEach(function(x){x.classList.remove("on")});b.classList.add("on");selCur=b.dataset.cur;renderDetail()}});
+$("#d-close").onclick=function(){selectedMat=null;render()};
+Promise.all([
+  fetch("data/data.json").then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch("data/demo.json").then(function(r){return r.json()})}),
+  fetch("data/freight.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+]).then(function(res){D=res[0];F=res[1];init()}).catch(function(){$("#msg").textContent="No data yet. Run fetch_data.py (see README)."});
 </script></body></html>
