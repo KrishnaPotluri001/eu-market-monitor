@@ -1,0 +1,11 @@
+{
+  "updated": "2026-12-20",
+  "materials": {
+    "Lithium Carbonate (Battery Grade)": {"unit": "USD/mt", "latest_usd": 10800, "yoy_pct": -18.5, "note": "EV cathodes (LFP & NMC). Update from Fastmarkets / SMM."},
+    "Cobalt": {"unit": "USD/mt", "latest_usd": 24500, "yoy_pct": -11.2, "note": "NMC batteries & high-temp alloys."},
+    "Natural Graphite (Flake)": {"unit": "USD/mt", "latest_usd": 520, "yoy_pct": -8.0, "note": "EV battery anodes."},
+    "Magnesium": {"unit": "USD/mt", "latest_usd": 2450, "yoy_pct": -4.5, "note": "Lightweight die-castings & aluminium alloying."},
+    "Palladium": {"unit": "USD/troy oz", "latest_usd": 980, "yoy_pct": -12.0, "note": "Gasoline/hybrid catalytic converters."},
+    "Synthetic Rubber (SBR)": {"unit": "USD/mt", "latest_usd": 1720, "yoy_pct": 6.4, "note": "Tires, belts & hoses (tracks crude oil/butadiene)."}
+  }
+}
