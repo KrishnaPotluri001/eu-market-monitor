@@ -57,7 +57,7 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
 <div class="shell">
 <main>
   <h1>European Automotive Manufacturing Market Monitor</h1>
-  <p class="s">Raw materials, 2000–2026 labour trends, energy, carbon/CBAM & container logistics with period-specific driver notes. <span id="gen"></span></p>
+  <p class="s">Raw materials with automotive sub-grades, 2000–2026 labour trends, energy & container logistics with period-specific driver notes. <span id="gen"></span></p>
   <div id="msg"></div>
   <div class="alerts" id="alerts-bar"></div>
 
@@ -74,7 +74,7 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
   </div>
 
   <h2>1. Vehicle Raw Materials & Rubber <span class="idx-tag">World Bank Pink Sheet (CC BY 4.0)</span></h2>
-  <p class="s">Click any material card to inspect its trend, choose an independent period, and read why prices moved over that timeframe.</p>
+  <p class="s">Click any material card to inspect its trend, automotive sub-grades, and period-specific drivers.</p>
   <div class="grid" id="cards"></div>
   <div class="card drawer" id="mat-detail">
     <div class="d-top">
@@ -91,9 +91,10 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
     <div id="md-chart"></div>
     <div class="stats" id="md-stats"></div>
     <div class="reason-grid" id="md-reason"></div>
+    <div id="md-subgrades"></div>
   </div>
 
-  <h2>2. Manufacturing Labour Costs <span class="idx-tag">Eurostat lc_lci_r2_a (2000–2025) & Benchmark €/hr</span></h2>
+  <h2>2. Manufacturing Labour Costs <span class="idx-tag">Eurostat lc_lci_r2_a (1996–2025) & Benchmark €/hr</span></h2>
   <p class="s">Click any country card to inspect its long-term evolution (back to 2000 where Eurostat reports it) and period-specific drivers.</p>
   <div class="grid" id="labour-cards"></div>
   <div class="card drawer" id="lab-detail">
@@ -123,7 +124,7 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
   <div class="grid" id="energy-cards"></div>
 
   <h2>4. Logistics: Container Spot Rates & Chokepoints <span class="idx-tag">Drewry WCI • IMF PortWatch</span></h2>
-  <p class="s">Click any container lane card to inspect its trend and read period-specific freight drivers (1Y vs. 5Y/Max).</p>
+  <p class="s">Click any container lane card to inspect its trend and read period-specific freight drivers (1Y vs. 3Y/Max).</p>
   <div class="grid-wide" id="fr-cards"></div>
   <div class="card drawer" id="fr-detail">
     <div class="d-top">
@@ -181,12 +182,45 @@ var SYMS={EUR:"€",USD:"$",GBP:"£",TRY:"₺",PLN:"zł",CZK:"Kč",HUF:"Ft",RON:
 var D,F,LB,EN,allMonths=[],fromIdx=0,toIdx=0,cur="EUR",enMode="electricity";
 var selectedMat=null,matRange=60,selectedLab=null,labRange=5,selectedFr=null,frRange=36,$=function(s){return document.querySelector(s)};
 
+var SUB_GRADES={
+  "Iron ore":[
+    ["HRC (Hot-Rolled Coil)","Base flat steel for chassis, frames & wheels; tracks iron ore + coking coal + EU blast-furnace energy."],
+    ["CRC (Cold-Rolled Coil)","Thinner, smoother steel for body panels & closures; carries a conversion premium over HRC."],
+    ["HDG (Hot-Dip Galvanized)","Zinc-coated anti-corrosion steel for BIW & underbody; sensitive to both HRC and Zinc."],
+    ["AHSS / Hot-Stamped Boron","Ultra-high-strength safety steel for A/B/C pillars & crash beams."],
+    ["100Cr6 Bearing Steel","High-carbon specialty steel for wheel bearings & hubs."],
+    ["Stainless (304 / 409)","Heat- and corrosion-resistant steel for exhausts & trims; tracks Nickel & Chromium."],
+    ["Grey / Ductile Cast Iron","Brake discs, calipers & suspension knuckles; tracks scrap steel & foundry energy."]
+  ],
+  "Aluminium":[
+    ["Primary Ingot (LME)","Smelter-grade benchmark; highly sensitive to electricity & EU CBAM."],
+    ["6xxx Series Sheet","Outer body closures (hoods, doors) & crash boxes."],
+    ["5xxx Series Sheet","Inner panels, brackets & structural parts."],
+    ["Secondary / Die-Cast (A380 / AlSi)","Recycled-heavy castings for e-drive housings & subframes; lower carbon footprint."]
+  ],
+  "Copper":[
+    ["Electrolytic Cathode (LME)","Base refined copper benchmark."],
+    ["Rod / Wire Grade (Cu-ETP)","Low-voltage wiring harnesses & HV EV cables."],
+    ["Brass / Bronze Alloys","Connectors, terminals, bushings & radiator cores."]
+  ],
+  "Rubber (TSR20)":[
+    ["TSR20 (Technically Specified)","Standard natural rubber benchmark for passenger & truck tires."],
+    ["RSS3 (Ribbed Smoked Sheet)","Higher-purity sheet rubber for specialty tires & mounts."],
+    ["SBR / BR (Synthetic)","Crude-oil derived rubbers blended into tire treads."],
+    ["EPDM","Weatherstrips, door seals & coolant hoses."]
+  ],
+  "Nickel":[
+    ["Class 1 (LME Refined)","High-purity nickel for NMC EV battery cathodes."],
+    ["Class 2 (NPI / Ferronickel)","Used primarily in 304 stainless steelmaking."]
+  ]
+};
+
 var MAT_REASONS={
   "Copper":{
     short:{
-      pos:"Concentrate shortages, record-low smelter fees, tariff-driven US stockpiling (pulling supply off LME/ex-US warehouses), and strong AI data-centre & grid electrification demand.",
+      pos:"Concentrate shortages, low smelter fees, tariff-driven US stockpiling pulling metal off ex-US warehouses, and strong AI data-centre & grid demand.",
       neg:"Weaker Chinese property completions, elevated energy costs weighing on industrial demand, and buyer resistance at high prices.",
-      fut:"Consensus expects volatility between ~$11,000/t support and ~$13,500–$14,800/t if ex-US deficits persist; any easing of tariff risks could unwind COMEX stockpiles."
+      fut:"Volatile trading likely between support floors and peak levels if ex-US deficits persist; any easing of tariff risks could unwind US stockpiles."
     },
     long:{
       pos:"Multi-year EV, renewable grid, and charging build-out paired with ageing mines, declining ore grades, and long permitting lead times.",
@@ -224,7 +258,7 @@ var LAB_REASONS={
   short:{
     pos:"Inflation-linked wage indexation (e.g., Belgium), tight skilled technical labour, and minimum-wage hikes in CEE & Türkiye.",
     neg:"Softer manufacturing order books and slower industrial hiring tempering bonus/overtime pay.",
-    fut:"EU nominal hourly labour costs are projected to moderate toward ~2.5–3.5%/yr as headline inflation eases."
+    fut:"EU nominal hourly labour costs are projected to moderate as headline inflation eases."
   },
   long:{
     pos:"Compounding wage growth since 2000, rapid convergence in CEE (PL, CZ, SK, HU, RO), and rising employer social contributions.",
@@ -388,6 +422,8 @@ function renderMatDetail(){
   var mp={};mp[selectedMat]=sl;makeChart($("#md-chart"),mp,function(v){return sym+fmt(v)});
   $("#md-stats").innerHTML='<div class="stat"><div class="lbl">Latest</div><div class="val">'+sym+fmt(L)+'</div></div><div class="stat"><div class="lbl">Period Change</div><div class="val">'+chg("",pct(L,sl[0][1]))+'</div></div><div class="stat"><div class="lbl">Period Low</div><div class="val">'+sym+fmt(Math.min.apply(0,vals))+'</div></div><div class="stat"><div class="lbl">Period High</div><div class="val">'+sym+fmt(Math.max.apply(0,vals))+'</div></div>';
   $("#md-reason").innerHTML=reasonHTML(MAT_REASONS[selectedMat]||MAT_REASONS.default,matRange>=36);
+  var sg=SUB_GRADES[selectedMat];
+  $("#md-subgrades").innerHTML=sg?'<div style="margin-top:10px;background:var(--hl);border-radius:8px;padding:9px 11px;font-size:12px"><strong>Key Automotive Sub-Grades & Variants:</strong><ul style="margin:5px 0 0;padding-left:18px">'+sg.map(function(x){return'<li><strong>'+x[0]+':</strong> '+x[1]+'</li>'}).join("")+'</ul></div>':'';
   $("#md-csv").onclick=function(){dlCSV(selectedMat.replace(/\W+/g,"_")+".csv",[["Date",selectedMat+" ("+cur+")"]].concat(sl))};
   box.style.display="block";
 }
