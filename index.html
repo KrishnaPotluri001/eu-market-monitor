@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>European Manufacturing Market Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2328;--mut:#667;--bd:#dcd9d0;--ac:#0b6e4f;--up:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2126;--tx:#e8e6e1;--mut:#9aa;--bd:#33373d;--ac:#4cc29a;--up:#fb923c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1040px;margin:auto}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:28px 0 4px}p.s{color:var(--mut);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.k{font-size:12px;color:var(--mut)}.v{font-size:20px;font-weight:650}.ch{font-size:12px}.up{color:var(--up)}.dn{color:var(--ac)}
+svg{width:100%;height:auto;display:block}.ax{font-size:10px;fill:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.bar button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;cursor:pointer}.bar button.on{border-color:var(--ac);color:var(--ac)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--bd)}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--mut)}
+#demo{background:#fde68a;color:#422;padding:8px 12px;border-radius:8px;margin:10px 0;display:none}
+footer{color:var(--mut);font-size:12px;margin:30px 0 10px}
+</style></head><body>
+<h1>European Manufacturing Market Monitor</h1>
+<p class="s">Raw materials in EUR, European steel prices and shipping corridor disruption, from free public data. <span id="gen"></span></p>
+<div id="demo">DEMO DATA: synthetic numbers for layout only. Run fetch_data.py to load real data.</div>
+<div id="msg"></div>
+<div class="bar">Range: <button data-r="12">1Y</button> <button data-r="36" class="on">3Y</button> <button data-r="999">Max</button></div>
+
+<h2>Raw materials (EUR)</h2>
+<p class="s">Monthly average, converted with the ECB EUR/USD monthly rate. Orange = price up vs a year ago (a cost headwind for buyers).</p>
+<div class="grid" id="cards"></div>
+
+<h2>European steel producer prices</h2>
+<p class="s">Eurostat producer price index, iron and steel and ferro-alloys (2021 = 100), by country. An index of selling prices, not a spot €/tonne quote.</p>
+<div class="card"><div id="steel"></div></div>
+
+<h2>Shipping corridors: chokepoint transits</h2>
+<p class="s">Weekly average daily ship transits as % of the Jan–Oct 2023 average (before Red Sea disruption). A fall at Suez and Bab el-Mandeb with a rise at the Cape of Good Hope signals rerouting around Africa.</p>
+<div class="card"><div id="ck"></div></div>
+<div class="card" style="margin-top:10px"><table id="ckt"></table></div>
+
+<footer>Sources: World Bank Commodity Price Data (Pink Sheet, CC BY 4.0); ECB euro foreign exchange reference rates; Eurostat producer prices (sts_inpp_m) via DBnomics; IMF PortWatch. Indicative information only, not trading or procurement advice.</footer>
+<script>
+var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2","#db2777","#475569"],D,range=36,$=function(s){return document.querySelector(s)};
+function cut(a,m,wk){var n=Math.round(wk?m*4.35:m);return a.slice(-n)}
+function fmt(v){return Math.abs(v)>=1000?Math.round(v).toLocaleString("en-BE"):(+v.toFixed(2)).toLocaleString("en-BE")}
+function chart(el,map,f){var W=680,H=230,p={l:46,r:10,t:10,b:22},all=[];
+ Object.keys(map).forEach(function(k){all=all.concat(map[k])});if(!all.length){el.innerHTML="";return}
+ var xs=all.map(function(a){return Date.parse(a[0])}),ys=all.map(function(a){return a[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(y0===y1){y0-=1;y1+=1}
+ var X=function(t){return p.l+(t-x0)/(x1-x0||1)*(W-p.l-p.r)},Y=function(v){return H-p.b-(v-y0)/(y1-y0)*(H-p.t-p.b)},s="",leg="",i=0;
+ Object.keys(map).forEach(function(k){var c=PAL[i++%PAL.length];s+='<path d="'+map[k].map(function(r,j){return(j?"L":"M")+X(Date.parse(r[0])).toFixed(1)+" "+Y(r[1]).toFixed(1)}).join("")+'" fill="none" stroke="'+c+'" stroke-width="1.8"/>';leg+='<span><i style="background:'+c+'"></i>'+k+"</span>"});
+ s+='<text x="2" y="'+(Y(y1)+10)+'" class="ax">'+f(y1)+'</text><text x="2" y="'+Y(y0)+'" class="ax">'+f(y0)+'</text><text x="'+p.l+'" y="'+(H-5)+'" class="ax">'+new Date(x0).toISOString().slice(0,7)+'</text><text x="'+(W-p.r)+'" y="'+(H-5)+'" text-anchor="end" class="ax">'+new Date(x1).toISOString().slice(0,7)+"</text>";
+ el.innerHTML='<svg viewBox="0 0 '+W+" "+H+'">'+s+'</svg><div class="leg">'+leg+"</div>"}
+function spark(a){var W=170,H=34,v=a.map(function(r){return r[2]}),lo=Math.min.apply(0,v),hi=Math.max.apply(0,v);
+ return '<svg viewBox="0 0 '+W+" "+H+'"><path fill="none" stroke="var(--ac)" stroke-width="1.5" d="'+v.map(function(y,i){return(i?"L":"M")+(i/(v.length-1||1)*W).toFixed(1)+" "+(H-2-(y-lo)/(hi-lo||1)*(H-4)).toFixed(1)}).join("")+'"/></svg>'}
+function pct(a,b){return b?(a/b-1)*100:null}
+function chg(l,p){return p===null?"":'<span class="'+(p>0.05?"up":p<-0.05?"dn":"")+'">'+l+" "+(p>0?"+":"")+p.toFixed(1)+"%</span>"}
+function render(){
+ var h="";Object.keys(D.metals||{}).forEach(function(n){var m=D.metals[n],s=m.series.filter(function(r){return r[2]!=null});if(s.length<14)return;
+  var L=s[s.length-1][2],c=cut(s,range);h+='<div class="card"><div class="k">'+n+" (€/"+m.unit.split("/").pop()+")</div><div class=\"v\">"+fmt(L)+'</div><div class="ch">'+chg("MoM",pct(L,s[s.length-2][2]))+" &nbsp; "+chg("YoY",pct(L,s[s.length-13][2]))+"</div>"+spark(c)+'<div class="k">'+s[s.length-1][0]+"</div></div>"});
+ $("#cards").innerHTML=h;
+ var st={};Object.keys(D.steel_ppi||{}).forEach(function(g){st[g==="EU27_2020"?"EU27":g]=cut(D.steel_ppi[g],range)});chart($("#steel"),st,fmt);
+ var ck={},t='<tr><th>Chokepoint</th><th>Last 4 weeks vs baseline</th><th>Last week (ships/day)</th></tr>';
+ Object.keys(D.chokepoints||{}).forEach(function(n){var c=D.chokepoints[n],b=c.baseline.n_total||1,s=c.series;
+  ck[n]=cut(s,range,1).map(function(r){return[r[0],r[1]/b*100]});var l4=s.slice(-4).reduce(function(a,r){return a+r[1]},0)/Math.min(4,s.length);
+  t+="<tr><td>"+n+"</td><td>"+chg("",pct(l4,b))+"</td><td>"+fmt(s[s.length-1][1])+"</td></tr>"});
+ chart($("#ck"),ck,function(v){return Math.round(v)+"%"});$("#ckt").innerHTML=t}
+function init(){if(D.demo)$("#demo").style.display="block";$("#gen").textContent=D.demo?"":"Updated "+String(D.generated).slice(0,10)+".";render()}
+document.querySelectorAll(".bar button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".bar button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");range=+b.dataset.r;if(D)render()}});
+fetch("data/data.json").then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch("data/demo.json").then(function(r){return r.json()})}).then(function(d){D=d;init()}).catch(function(){$("#msg").textContent="No data yet. Run fetch_data.py (see README)."});
+</script></body></html>
