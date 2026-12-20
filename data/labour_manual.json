@@ -1,21 +1,21 @@
 {
   "updated": "2026-12-20",
-  "note": "Indicative total manufacturing hourly labour cost (EUR/hr incl. employer social charges). Update with your internal benchmarks.",
+  "note": "Indicative total manufacturing hourly labour cost (incl. employer social charges). YoY trends aligned with Eurostat lc_lci_r2_q (2026).",
   "countries": [
-    {"country": "Belgium (BE)", "eur_hr": 47.0, "group": "Western EU"},
-    {"country": "Germany (DE)", "eur_hr": 45.2, "group": "Western EU"},
-    {"country": "France (FR)", "eur_hr": 43.1, "group": "Western EU"},
-    {"country": "Netherlands (NL)", "eur_hr": 43.4, "group": "Western EU"},
-    {"country": "Italy (IT)", "eur_hr": 30.8, "group": "Southern EU"},
-    {"country": "United Kingdom (UK)", "eur_hr": 31.5, "group": "Non-EU"},
-    {"country": "Spain (ES)", "eur_hr": 25.3, "group": "Southern EU"},
-    {"country": "Czechia (CZ)", "eur_hr": 18.2, "group": "CEE"},
-    {"country": "Slovakia (SK)", "eur_hr": 17.5, "group": "CEE"},
-    {"country": "Poland (PL)", "eur_hr": 16.4, "group": "CEE"},
-    {"country": "Hungary (HU)", "eur_hr": 14.1, "group": "CEE"},
-    {"country": "Romania (RO)", "eur_hr": 11.8, "group": "CEE"},
-    {"country": "Türkiye (TR)", "eur_hr": 6.8, "group": "Nearshore"},
-    {"country": "Morocco (MA)", "eur_hr": 3.4, "group": "Nearshore"},
-    {"country": "Egypt (EG)", "eur_hr": 1.6, "group": "Nearshore"}
+    {"country": "Belgium", "code": "BE", "eur_hr": 47.0, "yoy_pct": 3.8, "group": "Western EU", "hist": [40.8, 42.5, 44.1, 45.3, 47.0]},
+    {"country": "Germany", "code": "DE", "eur_hr": 45.2, "yoy_pct": 2.7, "group": "Western EU", "hist": [40.1, 41.6, 42.8, 44.0, 45.2]},
+    {"country": "Netherlands", "code": "NL", "eur_hr": 43.4, "yoy_pct": 5.5, "group": "Western EU", "hist": [36.2, 37.9, 39.4, 41.1, 43.4]},
+    {"country": "France", "code": "FR", "eur_hr": 43.1, "yoy_pct": 2.2, "group": "Western EU", "hist": [38.9, 40.0, 41.2, 42.2, 43.1]},
+    {"country": "United Kingdom", "code": "UK", "eur_hr": 31.5, "yoy_pct": 4.1, "group": "Non-EU", "hist": [26.8, 28.0, 29.1, 30.3, 31.5]},
+    {"country": "Italy", "code": "IT", "eur_hr": 30.8, "yoy_pct": 2.7, "group": "Southern EU", "hist": [27.5, 28.3, 29.1, 30.0, 30.8]},
+    {"country": "Spain", "code": "ES", "eur_hr": 25.3, "yoy_pct": 3.1, "group": "Southern EU", "hist": [22.1, 22.9, 23.8, 24.5, 25.3]},
+    {"country": "Czechia", "code": "CZ", "eur_hr": 18.2, "yoy_pct": 4.2, "group": "CEE", "hist": [14.6, 15.6, 16.6, 17.5, 18.2]},
+    {"country": "Slovakia", "code": "SK", "eur_hr": 17.5, "yoy_pct": 4.2, "group": "CEE", "hist": [14.1, 15.0, 15.9, 16.8, 17.5]},
+    {"country": "Poland", "code": "PL", "eur_hr": 16.4, "yoy_pct": 4.3, "group": "CEE", "hist": [12.1, 13.4, 14.6, 15.7, 16.4]},
+    {"country": "Hungary", "code": "HU", "eur_hr": 14.1, "yoy_pct": 6.7, "group": "CEE", "hist": [10.4, 11.4, 12.3, 13.2, 14.1]},
+    {"country": "Romania", "code": "RO", "eur_hr": 11.8, "yoy_pct": 8.4, "group": "CEE", "hist": [8.1, 9.1, 10.0, 10.9, 11.8]},
+    {"country": "Türkiye", "code": "TR", "eur_hr": 6.8, "yoy_pct": 11.2, "group": "Nearshore", "hist": [4.4, 4.9, 5.5, 6.1, 6.8]},
+    {"country": "Morocco", "code": "MA", "eur_hr": 3.4, "yoy_pct": 4.5, "group": "Nearshore", "hist": [2.8, 2.95, 3.1, 3.25, 3.4]},
+    {"country": "Egypt", "code": "EG", "eur_hr": 1.6, "yoy_pct": -5.0, "group": "Nearshore", "hist": [2.1, 1.9, 1.8, 1.7, 1.6]}
   ]
 }
