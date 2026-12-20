@@ -1,0 +1,21 @@
+{
+  "updated": "2026-12-20",
+  "note": "Indicative total manufacturing hourly labour cost (EUR/hr incl. employer social charges). Update with your internal benchmarks.",
+  "countries": [
+    {"country": "Belgium (BE)", "eur_hr": 47.0, "group": "Western EU"},
+    {"country": "Germany (DE)", "eur_hr": 45.2, "group": "Western EU"},
+    {"country": "France (FR)", "eur_hr": 43.1, "group": "Western EU"},
+    {"country": "Netherlands (NL)", "eur_hr": 43.4, "group": "Western EU"},
+    {"country": "Italy (IT)", "eur_hr": 30.8, "group": "Southern EU"},
+    {"country": "United Kingdom (UK)", "eur_hr": 31.5, "group": "Non-EU"},
+    {"country": "Spain (ES)", "eur_hr": 25.3, "group": "Southern EU"},
+    {"country": "Czechia (CZ)", "eur_hr": 18.2, "group": "CEE"},
+    {"country": "Slovakia (SK)", "eur_hr": 17.5, "group": "CEE"},
+    {"country": "Poland (PL)", "eur_hr": 16.4, "group": "CEE"},
+    {"country": "Hungary (HU)", "eur_hr": 14.1, "group": "CEE"},
+    {"country": "Romania (RO)", "eur_hr": 11.8, "group": "CEE"},
+    {"country": "Türkiye (TR)", "eur_hr": 6.8, "group": "Nearshore"},
+    {"country": "Morocco (MA)", "eur_hr": 3.4, "group": "Nearshore"},
+    {"country": "Egypt (EG)", "eur_hr": 1.6, "group": "Nearshore"}
+  ]
+}
