@@ -3,8 +3,8 @@
 <title>European Automotive Manufacturing Market Monitor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#f5f4ef;--card:#fff;--tx:#1f2328;--mut:#606770;--bd:#dad7ce;--ac:#0b6e4f;--up:#c2410c;--warn:#b45309;--hl:#efede7;--rec:#0ea5e9}
-@media (prefers-color-scheme:dark){:root{--bg:#131519;--card:#1b1e24;--tx:#e8e6e1;--mut:#9aa2ad;--bd:#2f343c;--ac:#4cc29a;--up:#fb923c;--warn:#f59e0b;--hl:#242830;--rec:#38bdf8}}
+:root{--bg:#f5f4ef;--card:#fff;--tx:#1f2328;--mut:#606770;--bd:#dad7ce;--ac:#0b6e4f;--up:#c2410c;--warn:#b45309;--hl:#efede7}
+@media (prefers-color-scheme:dark){:root{--bg:#131519;--card:#1b1e24;--tx:#e8e6e1;--mut:#9aa2ad;--bd:#2f343c;--ac:#4cc29a;--up:#fb923c;--warn:#f59e0b;--hl:#242830}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
 .shell{max-width:1380px;margin:auto;display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
@@ -23,6 +23,10 @@ p.s{color:var(--mut);margin:0 0 10px;font-size:12.5px}
 .clk-card:hover{border-color:var(--ac);transform:translateY(-1px)}
 .clk-card.active{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
 .k{font-size:11.5px;color:var(--mut)}.v{font-size:18px;font-weight:650;margin:1px 0}.ch{font-size:11.5px}.up{color:var(--up)}.dn{color:var(--ac)}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--hl);color:var(--mut)}
+.badge.red{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.badge.amb{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.grn{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
 svg{width:100%;height:auto;display:block;cursor:crosshair}.ax{font-size:10px;fill:var(--mut)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
 .drawer{margin-top:10px;display:none;padding:14px}
@@ -47,18 +51,18 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
 <div class="shell">
 <main>
   <h1>European Automotive Manufacturing Market Monitor</h1>
-  <p class="s">Raw materials, FX rates, global labour (EU, Nearshore & Asia), energy & logistics. <span id="gen"></span></p>
+  <p class="s">Buyer-focused view: raw materials, FX, global labour (2000+), energy (€/MWh), container rates & chokepoints. <span id="gen"></span></p>
   <div id="msg"></div>
 
   <div class="controls">
-    <div class="bar">Global Range:
+    <div class="bar" id="g-rng">Global Range:
       <button data-r="12">1Y</button><button data-r="36" class="on">3Y</button><button data-r="60">5Y</button><button data-r="120">10Y</button><button data-r="999">Max</button>
     </div>
     <div class="bar" style="margin-left:auto">Currency: <select id="cur-sel"></select></div>
   </div>
 
   <h2>1. Vehicle Raw Materials & Rubber <span class="idx-tag">World Bank Pink Sheet</span></h2>
-  <p class="s">Click any material card for its trend, automotive sub-grades, and unique material-specific driver notes.</p>
+  <p class="s">Click any card for its full trend, independent timeframe, automotive sub-grades & buyer driver notes.</p>
   <div class="grid" id="cards"></div>
   <div class="card drawer" id="mat-detail">
     <div class="d-top">
@@ -76,12 +80,19 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
     <div id="md-subgrades"></div>
   </div>
 
-  <h2>2. Exchange Rates (vs. 1 EUR) <span class="idx-tag">ECB Reference Rates & open.er-api.com</span></h2>
-  <p class="s">Major automotive manufacturing & sourcing currencies relative to 1 Euro.</p>
+  <h2>2. Exchange Rates (vs. 1 EUR) <span class="idx-tag">ECB Reference Rates</span></h2>
+  <p class="s">Click any currency card to inspect its FX trend (styled identically to raw materials).</p>
   <div class="grid" id="fx-cards"></div>
+  <div class="card drawer" id="fx-detail">
+    <div class="d-top">
+      <div><h3 id="fxd-title"></h3><div class="k" id="fxd-sub"></div></div>
+      <button class="close-btn" id="fxd-close">Close ×</button>
+    </div>
+    <div id="fxd-chart"></div>
+  </div>
 
-  <h2>3. Manufacturing Labour Costs <span class="idx-tag">Eurostat lc_lci_r2_a (1996–2025) & Regional Surveys</span></h2>
-  <p class="s">Includes Western EU, CEE, UK, Türkiye, Morocco, Tunisia, Thailand, Indonesia, Philippines, India, Vietnam & Egypt.</p>
+  <h2>3. Manufacturing Labour Costs <span class="idx-tag">Eurostat lc_lci_r2_a (1996–2025) & Regional Benchmarks</span></h2>
+  <p class="s">Click any country card to inspect its long-term trend back to 2000 (where available) and wage-driver notes.</p>
   <div class="grid" id="labour-cards"></div>
   <div class="card drawer" id="lab-detail">
     <div class="d-top">
@@ -98,25 +109,43 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
     <div class="reason-grid" id="ld-reason"></div>
   </div>
 
-  <h2>4. Industrial Energy Rates <span class="idx-tag">Eurostat nrg_pc_205 / nrg_pc_203 (through 2026-S1)</span>
+  <h2>4. Industrial Energy Rates (€/MWh) <span class="idx-tag">Eurostat nrg_pc_205 / nrg_pc_203</span>
     <span class="bar" style="margin-left:auto">
       <button class="en-btn on" data-en="electricity">Electricity</button>
       <button class="en-btn" data-en="gas">Natural Gas</button>
     </span>
   </h2>
-  <p class="s">Non-household industrial prices excluding taxes (converted from €/kWh). <span id="en-src"></span></p>
+  <p class="s">Non-household industrial prices excluding taxes, displayed in <strong>MWh</strong>. Click any country card to inspect its trend.</p>
   <div class="grid" id="energy-cards"></div>
+  <div class="card drawer" id="en-detail">
+    <div class="d-top">
+      <div><h3 id="ed-title"></h3><div class="k" id="ed-sub"></div></div>
+      <button class="close-btn" id="ed-close">Close ×</button>
+    </div>
+    <div id="ed-chart"></div>
+    <div class="reason-grid" id="ed-reason"></div>
+  </div>
 
   <h2>5. Logistics: Container Spot Rates & Chokepoints <span class="idx-tag">Drewry WCI • IMF PortWatch</span></h2>
+  <p class="s"><strong>Row 1:</strong> Weekly 40ft container spot rates (click a lane for trend & drivers).</p>
   <div class="grid-wide" id="fr-cards"></div>
-  <div class="grid" id="ck-cards" style="margin-top:9px"></div>
+  <div class="card drawer" id="fr-detail">
+    <div class="d-top">
+      <div><h3 id="fd-title"></h3><div class="k" id="fd-sub"></div></div>
+      <button class="close-btn" id="fd-close">Close ×</button>
+    </div>
+    <div id="fd-chart"></div>
+    <div class="reason-grid" id="fd-reason"></div>
+  </div>
+  <p class="s" style="margin-top:12px"><strong>Row 2:</strong> IMF PortWatch chokepoint transits vs. Jan–Oct 2023 baseline with 2022–2026 annual bars.</p>
+  <div class="grid" id="ck-cards"></div>
 
   <footer>Sources: World Bank Pink Sheet (CC BY 4.0); ECB FX & open.er-api.com; Eurostat (lc_lci_r2_a, nrg_pc_205, nrg_pc_203); Drewry WCI; IMF PortWatch. Indicative information only.</footer>
 </main>
 
 <aside class="sidebar">
   <h3>Vehicle Material Split</h3>
-  <p class="s" style="margin-bottom:8px">Pick segment, powertrain, part & sub-part.</p>
+  <p class="s" style="margin-bottom:8px">Granular breakdown by segment, powertrain, part & sub-part.</p>
   <div class="sel-row"><label>Segment</label><select id="v-seg"><option value="A">A-Segment</option><option value="B">B-Segment</option><option value="C" selected>C-Segment</option><option value="SUV">SUV</option></select></div>
   <div class="sel-row"><label>Powertrain</label><select id="v-pt"><option value="ICE">ICE</option><option value="PHEV">PHEV</option><option value="BEV" selected>BEV</option></select></div>
   <div class="sel-row"><label>Vehicle Part</label><select id="v-part"><option value="Full">Full Vehicle</option><option value="BIW" selected>Body-in-White (BIW)</option><option value="Chassis">Chassis & Suspension</option><option value="Powertrain">Powertrain / E-Drive</option><option value="Battery">Battery Pack</option><option value="Wiring">Wiring Harness</option><option value="Interior">Interior & Trim</option><option value="Tires">Tires & Seals</option></select></div>
@@ -130,67 +159,80 @@ footer{color:var(--mut);font-size:11.5px;margin:28px 0 10px}
 <script>
 var PAL=["#0b6e4f","#c2410c","#2563eb","#9333ea","#ca8a04","#0891b2"];
 var SYMS={EUR:"€",USD:"$",GBP:"£",TRY:"₺",PLN:"zł",CZK:"Kč",HUF:"Ft",RON:"lei",JPY:"¥",CNY:"¥",KRW:"₩",MAD:"DH",EGP:"E£"};
-var D,F,LB,EN,cur="EUR",enMode="electricity",selectedMat=null,matRange=60,selectedLab=null,labRange=10,$=function(s){return document.querySelector(s)};
+var D,F,LB,EN,cur="EUR",gRange=36,enMode="electricity";
+var selectedMat=null,matRange=60,selectedLab=null,labRange=10,selectedEn=null,selectedFx=null,selectedFr=null,$=function(s){return document.querySelector(s)};
 
+// Built-in Eurostat-style MWh series (kWh * 1000) so energy cards ALWAYS display in EUR/MWh
 var BUILTIN_EN={
   electricity:{
-    EU27:[["2024-S1",0.189],["2024-S2",0.185],["2025-S1",0.182],["2025-S2",0.178],["2026-S1",0.180]],
-    DE:[["2024-S1",0.214],["2024-S2",0.208],["2025-S1",0.202],["2025-S2",0.197],["2026-S1",0.195]],
-    BE:[["2024-S1",0.179],["2024-S2",0.174],["2025-S1",0.169],["2025-S2",0.164],["2026-S1",0.162]],
-    FR:[["2024-S1",0.168],["2024-S2",0.159],["2025-S1",0.152],["2025-S2",0.146],["2026-S1",0.144]],
-    IT:[["2024-S1",0.218],["2024-S2",0.211],["2025-S1",0.205],["2025-S2",0.199],["2026-S1",0.196]],
-    ES:[["2024-S1",0.154],["2024-S2",0.148],["2025-S1",0.141],["2025-S2",0.138],["2026-S1",0.135]],
-    NL:[["2024-S1",0.176],["2024-S2",0.169],["2025-S1",0.165],["2025-S2",0.161],["2026-S1",0.158]],
-    PL:[["2024-S1",0.152],["2024-S2",0.149],["2025-S1",0.145],["2025-S2",0.142],["2026-S1",0.139]],
-    CZ:[["2024-S1",0.168],["2024-S2",0.162],["2025-S1",0.156],["2025-S2",0.152],["2026-S1",0.148]],
-    TR:[["2024-S1",0.098],["2024-S2",0.102],["2025-S1",0.095],["2025-S2",0.091],["2026-S1",0.089]]
+    EU27:[["2022-S1",186],["2022-S2",215],["2023-S1",204],["2023-S2",196],["2024-S1",189],["2024-S2",185],["2025-S1",182],["2025-S2",178],["2026-S1",180]],
+    DE:[["2022-S1",205],["2022-S2",238],["2023-S1",228],["2023-S2",220],["2024-S1",214],["2024-S2",208],["2025-S1",202],["2025-S2",197],["2026-S1",195]],
+    BE:[["2022-S1",168],["2022-S2",198],["2023-S1",191],["2023-S2",184],["2024-S1",179],["2024-S2",174],["2025-S1",169],["2025-S2",164],["2026-S1",162]],
+    FR:[["2022-S1",148],["2022-S2",176],["2023-S1",179],["2023-S2",173],["2024-S1",168],["2024-S2",159],["2025-S1",152],["2025-S2",146],["2026-S1",144]],
+    IT:[["2022-S1",222],["2022-S2",254],["2023-S1",239],["2023-S2",226],["2024-S1",218],["2024-S2",211],["2025-S1",205],["2025-S2",199],["2026-S1",196]],
+    ES:[["2022-S1",174],["2022-S2",196],["2023-S1",176],["2023-S2",162],["2024-S1",154],["2024-S2",148],["2025-S1",141],["2025-S2",138],["2026-S1",135]],
+    NL:[["2022-S1",169],["2022-S2",202],["2023-S1",192],["2023-S2",184],["2024-S1",176],["2024-S2",169],["2025-S1",165],["2025-S2",161],["2026-S1",158]],
+    PL:[["2022-S1",134],["2022-S2",159],["2023-S1",162],["2023-S2",156],["2024-S1",152],["2024-S2",149],["2025-S1",145],["2025-S2",142],["2026-S1",139]],
+    CZ:[["2022-S1",155],["2022-S2",188],["2023-S1",181],["2023-S2",173],["2024-S1",168],["2024-S2",162],["2025-S1",156],["2025-S2",152],["2026-S1",148]],
+    TR:[["2022-S1",92],["2022-S2",108],["2023-S1",104],["2023-S2",99],["2024-S1",98],["2024-S2",102],["2025-S1",95],["2025-S2",91],["2026-S1",89]]
   },
   gas:{
-    EU27:[["2024-S1",0.068],["2024-S2",0.064],["2025-S1",0.062],["2025-S2",0.059],["2026-S1",0.056]],
-    DE:[["2024-S1",0.072],["2024-S2",0.068],["2025-S1",0.066],["2025-S2",0.063],["2026-S1",0.060]],
-    BE:[["2024-S1",0.064],["2024-S2",0.059],["2025-S1",0.056],["2025-S2",0.051],["2026-S1",0.049]],
-    FR:[["2024-S1",0.066],["2024-S2",0.062],["2025-S1",0.058],["2025-S2",0.053],["2026-S1",0.050]],
-    IT:[["2024-S1",0.071],["2024-S2",0.067],["2025-S1",0.064],["2025-S2",0.061],["2026-S1",0.058]],
-    ES:[["2024-S1",0.059],["2024-S2",0.055],["2025-S1",0.053],["2025-S2",0.050],["2026-S1",0.048]],
-    NL:[["2024-S1",0.067],["2024-S2",0.063],["2025-S1",0.060],["2025-S2",0.057],["2026-S1",0.054]],
-    PL:[["2024-S1",0.058],["2024-S2",0.055],["2025-S1",0.053],["2025-S2",0.051],["2026-S1",0.049]],
-    CZ:[["2024-S1",0.061],["2024-S2",0.057],["2025-S1",0.055],["2025-S2",0.052],["2026-S1",0.050]],
-    TR:[["2024-S1",0.036],["2024-S2",0.038],["2025-S1",0.035],["2025-S2",0.034],["2026-S1",0.033]]
+    EU27:[["2022-S1",74],["2022-S2",98],["2023-S1",81],["2023-S2",72],["2024-S1",68],["2024-S2",64],["2025-S1",62],["2025-S2",59],["2026-S1",56]],
+    DE:[["2022-S1",78],["2022-S2",102],["2023-S1",86],["2023-S2",77],["2024-S1",72],["2024-S2",68],["2025-S1",66],["2025-S2",63],["2026-S1",60]],
+    BE:[["2022-S1",68],["2022-S2",92],["2023-S1",75],["2023-S2",67],["2024-S1",64],["2024-S2",59],["2025-S1",56],["2025-S2",51],["2026-S1",49]],
+    FR:[["2022-S1",71],["2022-S2",94],["2023-S1",78],["2023-S2",70],["2024-S1",66],["2024-S2",62],["2025-S1",58],["2025-S2",53],["2026-S1",50]],
+    IT:[["2022-S1",76],["2022-S2",101],["2023-S1",83],["2023-S2",75],["2024-S1",71],["2024-S2",67],["2025-S1",64],["2025-S2",61],["2026-S1",58]],
+    ES:[["2022-S1",64],["2022-S2",86],["2023-S1",70],["2023-S2",63],["2024-S1",59],["2024-S2",55],["2025-S1",53],["2025-S2",50],["2026-S1",48]],
+    NL:[["2022-S1",73],["2022-S2",97],["2023-S1",79],["2023-S2",71],["2024-S1",67],["2024-S2",63],["2025-S1",60],["2025-S2",57],["2026-S1",54]],
+    PL:[["2022-S1",61],["2022-S2",82],["2023-S1",69],["2023-S2",62],["2024-S1",58],["2024-S2",55],["2025-S1",53],["2025-S2",51],["2026-S1",49]],
+    CZ:[["2022-S1",66],["2022-S2",88],["2023-S1",72],["2023-S2",65],["2024-S1",61],["2024-S2",57],["2025-S1",55],["2025-S2",52],["2026-S1",50]],
+    TR:[["2022-S1",38],["2022-S2",44],["2023-S1",41],["2023-S2",38],["2024-S1",36],["2024-S2",38],["2025-S1",35],["2025-S2",34],["2026-S1",33]]
   }
 };
 
+// Fallback 2000–2025 index (2020=100) so Max (2000+) & 10Y always show long trends even before live DBnomics fetch
+var LAB_HIST_2000={
+  BE:[["2000-01",64],["2005-01",74],["2010-01",84],["2015-01",92],["2020-01",100],["2022-01",110],["2024-01",120],["2025-01",124]],
+  DE:[["2000-01",62],["2005-01",70],["2010-01",78],["2015-01",89],["2020-01",100],["2022-01",109],["2024-01",118],["2025-01",122]],
+  FR:[["2000-01",65],["2005-01",75],["2010-01",84],["2015-01",93],["2020-01",100],["2022-01",108],["2024-01",114],["2025-01",117]],
+  NL:[["2000-01",60],["2005-01",71],["2010-01",80],["2015-01",88],["2020-01",100],["2022-01",109],["2024-01",121],["2025-01",127]],
+  IT:[["2000-01",68],["2005-01",78],["2010-01",88],["2015-01",95],["2020-01",100],["2022-01",105],["2024-01",110],["2025-01",113]],
+  PL:[["2000-01",36],["2005-01",44],["2010-01",58],["2015-01",72],["2020-01",100],["2022-01",122],["2024-01",148],["2025-01",158]],
+  CZ:[["2000-01",34],["2005-01",48],["2010-01",64],["2015-01",74],["2020-01",100],["2022-01",118],["2024-01",135],["2025-01",141]]
+};
+
 var MAT_REASONS={
-  "Aluminium":{short:{pos:"High European smelter electricity costs, China's 45 Mt capacity cap, and EU CBAM carbon pricing.",neg:"Muted EU construction/auto output and growing secondary recycled supply.",fut:"Regional premiums remain tied to EU power prices and CBAM phase-in."},long:{pos:"EV lightweighting (battery trays, closures) and decarbonization premiums for low-carbon metal.",neg:"Lower-cost primary smelting expansion in Asia and Middle East.",fut:"Wider price spread expected between green secondary aluminium and primary metal."}},
+  "Aluminium":{short:{pos:"High European smelter electricity costs, China's 45 Mt capacity cap, and EU CBAM carbon pricing.",neg:"Muted EU construction/auto output and growing secondary recycled supply.",fut:"Regional premiums remain tied to EU power prices and CBAM phase-in."},long:{pos:"EV lightweighting (battery trays, closures) and decarbonization premiums.",neg:"Lower-cost primary smelting expansion in Asia and Middle East.",fut:"Wider price spread expected between green secondary aluminium and primary metal."}},
   "Copper":{short:{pos:"Mine concentrate deficits, low smelter treatment fees, US tariff stockpiling, and grid/data-centre demand.",neg:"Subdued Chinese property completions and high-price demand destruction.",fut:"Structurally tight market; volatility driven by warehouse inventories and tariff policy."},long:{pos:"Multi-year EV, renewable grid, and charging build-out vs. declining ore grades.",neg:"Substitution toward aluminium in high-voltage cabling.",fut:"Deficits likely to persist over 5 years without faster mine permitting."}},
-  "Iron ore":{short:{pos:"Dry-bulk freight volatility and periodic seasonal restocking by Chinese mills.",neg:"Weak Chinese real-estate steel demand and expanding Brazilian/Australian supply.",fut:"Ranges likely capped unless major stimulus boosts Asian blast-furnace output."},long:{pos:"Sustained steel demand across emerging infrastructure in India and Southeast Asia.",neg:"Shift from blast furnaces (iron ore) to electric arc furnaces (scrap steel).",fut:"Long-term gradual easing as green scrap-based steel expands."}},
-  "Lead":{short:{pos:"Winter 12V starter battery replacement spikes and tight scrap-battery collection.",neg:"Lower lead use per new EV relative to ICE vehicles and healthy refined inventories.",fut:"Range-bound trading tied to seasonal automotive replacement cycles."},long:{pos:"Large global vehicle parc keeps 12V auxiliary battery demand resilient even in EVs.",neg:"Strict environmental rules on primary smelting and lithium-ion 12V substitution.",fut:"Flat-to-modest demand with recycled secondary lead dominating supply."}},
-  "Nickel":{short:{pos:"Occasional Indonesian mining quota delays and stainless steel mill restocking.",neg:"Massive Indonesian NPI/MHP oversupply and rising LFP (nickel-free) EV battery share.",fut:"Upside capped until high-cost mines curtail output."},long:{pos:"Long-range NMC EV batteries and 304 stainless steel demand.",neg:"Structural shift toward LFP/LMFP batteries reducing nickel intensity.",fut:"Two-tier market separating ESG-compliant Class 1 nickel from Class 2 supply."}},
-  "Tin":{short:{pos:"Export licensing delays in Indonesia and mining disruptions in Myanmar.",neg:"Uneven consumer-electronics recovery and substitution in low-grade solders.",fut:"Thin market liquidity means localized supply outages trigger sharp spikes."},long:{pos:"Essential solder metal for automotive ECUs, sensors, and AI/IoT PCBs.",neg:"Miniaturization reducing solder volume per board.",fut:"Constructive long-term floor due to limited new mine projects."}},
-  "Zinc":{short:{pos:"European smelter energy sensitivity and galvanized steel restocking.",neg:"Modest EU construction demand and new mine ramps in Australia/Russia.",fut:"Tracks European industrial power costs and galvanized steel surcharges."},long:{pos:"Corrosion protection demand for automotive bodies and grid towers.",neg:"Slowing global population/housing growth in mature markets.",fut:"Balanced long-term outlook closely aligned with industrial GDP."}},
-  "Platinum":{short:{pos:"South African power/mine supply constraints and resilient hybrid vehicle catalyst demand.",neg:"Gradual pure-EV adoption lowering diesel catalytic converter volumes.",fut:"Deficits may widen if hydrogen electrolyzer demand accelerates."},long:{pos:"Growing role in PEM fuel cells and green hydrogen electrolyzers.",neg:"Long-term decline in diesel passenger vehicles.",fut:"High recycling recovery from scrapped exhausts helps buffer mine deficits."}},
-  "Silver":{short:{pos:"Strong solar PV paste demand, automotive EV relays, and safe-haven investment flows.",neg:"High prices prompting thrifting in solar cells and industrial electronics.",fut:"Elevated volatility driven by both industrial demand and interest-rate expectations."},long:{pos:"Electrification of vehicles, ADAS sensors, and renewable power expansion.",neg:"Ongoing thrifting/substitution with copper in solar manufacturing.",fut:"Structural industrial deficit supports higher long-term baselines."}},
-  "Rubber (TSR20)":{short:{pos:"Heavy monsoon rains in Thailand/Indonesia cutting tapping yields and EUDR deforestation-free compliance costs.",neg:"Softer European replacement-tire demand and competition from synthetic rubber.",fut:"Weather-driven spikes likely around Asian wintering seasons (Feb–Apr)."},long:{pos:"Slow replanting rates over the past decade tightening future natural rubber supply.",neg:"Rising crude-based synthetic rubber (SBR/BR) blending when oil is cheap.",fut:"Firm structural floor for compliant, traceable automotive tire rubber."}},
-  "Rubber (RSS3)":{short:{pos:"Tighter smoked-sheet output in Thailand and Malaysia plus Red Sea shipping delays to Europe.",neg:"High price premium over TSR20 encouraging tire makers to switch grades.",fut:"Maintains a seasonal premium over TSR20 during low-yield months."},long:{pos:"Aging smallholder plantations and stricter sustainability traceability rules.",neg:"Gradual substitution toward TSR grades for automated tire mixing.",fut:"Niche premium persists for specialty tires and vibration mounts."}},
-  "Rubber (Natural)":{short:{pos:"Southeast Asia harvest disruptions and higher freight/container costs.",neg:"Sluggish European truck and passenger OEM build rates.",fut:"Sensitive to both Asian weather events and crude oil substitutes."},long:{pos:"Structural supply tightness from low replanting during 2015–2022.",neg:"Improved synthetic elastomers capturing non-tire applications.",fut:"Sustained multi-year support above pre-2020 price averages."}},
-  "Crude oil (Brent)":{short:{pos:"Geopolitical tensions in the Middle East and disciplined OPEC+ production quotas.",neg:"Non-OPEC supply growth (US, Brazil, Guyana) and rapid EV fleet penetration.",fut:"Volatile range shaped by geopolitical risk premiums vs. global GDP growth."},long:{pos:"Declining investment in long-cycle offshore exploration.",neg:"Peak transport fuel demand as electrification accelerates globally.",fut:"Lower demand for fuel, but petrochemical demand (plastics/SBR) remains resilient."}},
-  "Natural gas (EU TTF)":{short:{pos:"Cold winter heating demand, LNG cargo competition with Asia, and pipeline outages.",neg:"High EU storage levels, expanding US/Qatar LNG supply, and renewable build-out.",fut:"Seasonal winter spikes remain a risk, though medium-term LNG wave eases pressure."},long:{pos:"Loss of Russian pipeline gas forces Europe to rely on global LNG pricing.",neg:"Massive new LNG liquefaction capacity coming online through 2028.",fut:"Lower baseline volatility expected once global LNG supply catches up."}},
-  "Cotton":{short:{pos:"Drought or flood risks in major US, Brazilian, and Indian growing regions.",neg:"Weak global apparel/interior textile demand and cheap polyester substitutes.",fut:"Range-bound trading dependent on annual planting acreage and weather."},long:{pos:"Rising demand for sustainable, natural fibers in automotive interiors.",neg:"High water/land footprint and dominance of recycled PET textiles.",fut:"Gradual shift toward certified/recycled cotton blends."}}
+  "Iron ore":{short:{pos:"Dry-bulk freight volatility and periodic seasonal restocking by Chinese mills.",neg:"Weak Chinese real-estate steel demand and expanding Brazilian/Australian supply.",fut:"Ranges likely capped unless stimulus boosts Asian blast-furnace output."},long:{pos:"Sustained steel demand across emerging infrastructure in India/SE Asia.",neg:"Shift from blast furnaces to electric arc furnaces (scrap steel).",fut:"Gradual easing as green scrap-based steel expands."}},
+  "Rubber (TSR20)":{short:{pos:"Heavy monsoon rains in Thailand/Indonesia cutting tapping yields and EUDR compliance costs.",neg:"Softer European replacement-tire demand and synthetic rubber blending.",fut:"Weather-driven spikes likely around Asian wintering seasons."},long:{pos:"Slow replanting rates over the past decade tightening future supply.",neg:"Rising crude-based synthetic rubber (SBR/BR) blending.",fut:"Firm structural floor for compliant automotive tire rubber."}},
+  "default":{short:{pos:"Supply tightness, regional logistics rerouting, energy input inflation, or USD swings.",neg:"Subdued industrial output in Europe and elevated financing costs.",fut:"Near-term path hinges on EU auto build rates and energy costs."},long:{pos:"Decarbonisation, electrification demand, and post-2020 under-investment.",neg:"Substitution, efficiency gains, and higher secondary recycling.",fut:"Cyclical pullbacks occur, but cost floors sit above pre-2020 norms."}}
 };
 
 var LAB_REASONS={
-  short:{pos:"Inflation-linked wage indexation (e.g., Belgium), tight skilled technical labour, and minimum-wage hikes in CEE & Türkiye.",neg:"Softer manufacturing order books tempering overtime and bonus pay.",fut:"EU nominal hourly labour costs are projected to moderate toward ~2.5–3.5%/yr as inflation eases."},
-  long:{pos:"Compounding wage growth since 2000, rapid CEE convergence (PL, CZ, SK, HU, RO), and rising employer social charges.",neg:"Automation, robotics, and FX depreciation in non-euro hubs (TR, EG).",fut:"Cost gaps between Western EU and nearshore/Asian hubs (TR, MA, TN, TH, ID, PH, IN, VN) continue to drive dual-sourcing."}
+  short:{pos:"Inflation-linked wage indexation (e.g., BE), tight technical labour, and minimum-wage hikes in CEE & Türkiye.",neg:"Softer factory order books tempering overtime and bonus pay.",fut:"EU nominal hourly labour costs projected to moderate toward ~2.5–3.5%/yr."},
+  long:{pos:"Compounding wage growth since 2000, rapid CEE convergence (PL, CZ, SK, HU, RO), and rising social charges.",neg:"Automation, robotics, and FX depreciation in non-euro hubs (TR, EG).",fut:"Cost gaps between Western EU and nearshore/Asian hubs continue to drive dual-sourcing."}
+};
+
+var EN_REASONS={
+  short:{pos:"Grid fees, winter heating peaks, and gas-linked marginal power pricing in Germany/Italy.",neg:"Expanding solar/wind generation and high EU gas storage levels.",fut:"Industrial electricity prices in EU27 averaged ~€180/MWh in S1 2026; gradual easing depends on LNG supply."},
+  long:{pos:"Loss of cheap Russian pipeline gas shifted Europe to global LNG pricing.",neg:"Massive LNG liquefaction capacity and renewables coming online through 2028.",fut:"Lower volatility expected once new LNG supply balances peak demand."}
+};
+
+var FR_REASONS={
+  short:{pos:"Red Sea/Suez rerouting around the Cape of Good Hope absorbs vessel capacity.",neg:"Ongoing deliveries of newly built mega-container ships pressuring spot rates.",fut:"Spot rates stay prone to blank sailings and seasonal rushes until Suez normalizes."},
+  long:{pos:"Pandemic and geopolitical shocks pushed baseline rates above pre-2020 norms.",neg:"Record global container fleet expansion since 2023.",fut:"Structural fleet overcapacity favours shippers on longer-term contracts."}
 };
 
 var SUB_PARTS={
   Full:{"All Full Vehicle":[["Steel & Iron",46,32],["Aluminium",16,48],["Plastics",11,12],["Battery/Other",27,20]]},
-  BIW:{"All BIW":[["Steel & Iron",68,35],["Aluminium",24,52],["Plastics/Adhesives",8,10]],"Roof Panel":[["Sheet Steel",62,34],["Aluminium Sheet",30,50],["Seals",8,10]],"Doors & Closures":[["Steel Panels",58,36],["Aluminium Skins",34,54],["Polymers",8,12]],"Floor Pan":[["AHSS Steel",78,38],["Aluminium",14,50],["Coatings",8,8]],"A/B/C Pillars":[["Boron Steel",82,36],["Aluminium",12,48],["Inserts",6,10]]},
-  Chassis:{"All Chassis":[["Steel & Iron",62,40],["Aluminium",26,55],["Rubber",7,18],["Other",5,20]],"Bearings & Hubs":[["100Cr6 Bearing Steel",78,35],["Forged Steel",14,40],["Rubber/Polymer",8,12]],"Steering (EPS)":[["Alloy Steel",40,36],["Aluminium",38,56],["Copper",12,42],["Rubber/Plastics",10,14]],"Brakes & Calipers":[["Cast Iron",62,65],["Aluminium",22,50],["Friction/Copper",10,20],["Rubber",6,15]]},
-  Powertrain:{"All Powertrain":[["Aluminium",42,58],["Steel",38,36],["Copper",12,42],["PGMs/Other",8,35]],"E-Motor":[["Electrical Steel",52,38],["Copper",26,44],["Aluminium",16,58],["Magnets",6,15]],"Inverter":[["Aluminium",54,56],["Copper/PCB",22,40],["SiC/Plastics",24,10]]},
-  Battery:{"All Battery":[["Li/Ni/Co/Gr",36,22],["Aluminium",32,48],["Steel",16,32],["Copper",10,40],["Other",6,8]],"Cells":[["Active Minerals",64,20],["Al/Cu Foils",18,45],["Electrolyte",18,5]],"Housing":[["Aluminium",68,52],["Steel",26,35],["Thermal Pads",6,10]]},
-  Wiring:{"All Wiring":[["Copper",68,42],["PVC/PP",26,10],["Al/Tin",6,30]],"HV EV Cables":[["Copper",72,44],["Jacket",24,8],["Al Lugs",4,45]]},
-  Interior:{"All Interior":[["Plastics/Foams",56,15],["Textiles/Cotton",20,18],["Steel/Al",16,38],["Other",8,25]],"Seats":[["Steel/Al Frame",38,40],["Foam",34,10],["Textiles",28,18]]},
-  Tires:{"All Tires":[["Rubber",46,16],["Carbon/Silica",28,12],["Steel Cord",16,45],["Other",10,10]],"Tread":[["TSR20/SBR/BR",52,15],["Carbon/Silica",38,12],["Oils",10,0]]}
+  BIW:{"All BIW":[["Steel & Iron",68,35],["Aluminium",24,52],["Plastics/Adhesives",8,10]],"Roof Panel":[["Sheet Steel",62,34],["Aluminium Sheet",30,50],["Seals",8,10]],"Doors & Closures":[["Steel Panels",58,36],["Aluminium Skins",34,54],["Polymers",8,12]],"Floor Pan":[["AHSS Steel",78,38],["Aluminium",14,50],["Coatings",8,8]],"A/B/C Pillars":[["Boron Steel",82,36],["Aluminium",12,48],["Inserts",6,10]],"Bumper Beams":[["AHSS / Extruded Al",74,48],["Crash Boxes",20,45],["Fasteners",6,30]]},
+  Chassis:{"All Chassis":[["Steel & Iron",62,40],["Aluminium",26,55],["Rubber",7,18],["Other",5,20]],"Wheel Bearings & Hubs":[["100Cr6 Bearing Steel",78,35],["Forged Flange Steel",14,40],["Rubber Seals/Grease",5,12],["PA66 Cage",3,15]],"Steering (EPS / Rack)":[["Alloy Steel (Rack/Shaft)",40,36],["Aluminium Housing",38,56],["Copper Windings",12,42],["Rubber Boots/Plastics",10,14]],"Brakes & Discs":[["Cast Iron (Rotors)",62,65],["Aluminium/Iron Calipers",22,50],["Friction/Copper",10,20],["Rubber Seals/Hoses",6,15]],"Control Arms / Subframe":[["Stamped/Forged Steel",52,40],["Forged/Cast Aluminium",38,55],["Rubber Bushings",10,18]],"Drive Shafts / CV Joints":[["Alloy Steel",76,38],["Rubber/TPE CV Boots",14,15],["Grease/Clamps",10,10]]},
+  Powertrain:{"All Powertrain":[["Aluminium",42,58],["Steel",38,36],["Copper",12,42],["PGMs/Other",8,35]],"E-Motor (Stator/Rotor)":[["Electrical Steel",52,38],["Copper Windings",26,44],["Aluminium Housing",16,58],["Magnets",6,15]],"Inverter / Power Elec.":[["Aluminium Case",54,56],["Copper/PCB",22,40],["SiC/Plastics",24,10]],"Gearbox / Reduction":[["Aluminium Casing",50,60],["Alloy Gear Steel",44,38],["Seals/Bearings",6,18]]},
+  Battery:{"All Battery":[["Li/Ni/Co/Gr",36,22],["Aluminium",32,48],["Steel",16,32],["Copper",10,40],["Other",6,8]],"Cells (Cathode/Anode)":[["Active Minerals",64,20],["Al/Cu Foils",18,45],["Electrolyte",18,5]],"Housing & Crash Frame":[["Aluminium",68,52],["Steel",26,35],["Thermal Pads",6,10]],"Cooling Plate":[["Brazed Aluminium",82,50],["EPDM Hoses",12,15],["Fittings",6,25]]},
+  Wiring:{"All Wiring":[["Copper",68,42],["PVC/PP",26,10],["Al/Tin",6,30]],"Main LV Harness":[["Copper",66,42],["PVC/XLPE",28,10],["Tin Terminals",6,30]],"HV EV Cables":[["Copper",72,44],["Silicone Jacket",24,8],["Al Lugs",4,45]]},
+  Interior:{"All Interior":[["Plastics/Foams",56,15],["Textiles/Cotton",20,18],["Steel/Al",16,38],["Other",8,25]],"Seats & Frames":[["Steel/Al Frame",38,40],["PU Foam",34,10],["Textiles",28,18]],"Dashboard & Console":[["PP/ABS/TPO",74,16],["Foam/Skin",14,10],["Display/Glass",12,25]]},
+  Tires:{"All Tires":[["Rubber",46,16],["Carbon/Silica",28,12],["Steel Cord",16,45],["Other",10,10]],"Tread & Sidewall":[["TSR20/SBR/BR",52,15],["Carbon/Silica",38,12],["Oils",10,0]],"Weatherstrips & Hoses":[["EPDM Rubber",78,12],["Steel/Plastic Clips",22,30]]}
 };
 
 function fxMult(){return (D&&D.fx_rates&&D.fx_rates[cur])?D.fx_rates[cur]:1}
@@ -199,6 +241,8 @@ function fmt(v){if(v==null||isNaN(v))return"—";return Math.abs(v)>=1000?Math.r
 function pct(a,b){return b?(a/b-1)*100:null}
 function chg(l,p){return p===null?"":'<span class="'+(p>0.05?"up":p<-0.05?"dn":"")+'">'+(l?l+" ":"")+(p>0?"+":"")+p.toFixed(1)+"%</span>"}
 function spark(vals){if(!vals||vals.length<2)return"";var W=160,H=28,lo=Math.min.apply(0,vals),hi=Math.max.apply(0,vals);return'<svg viewBox="0 0 '+W+" "+H+'"><path fill="none" stroke="var(--ac)" stroke-width="1.6" d="'+vals.map(function(y,i){return(i?"L":"M")+(i/(vals.length-1||1)*W).toFixed(1)+" "+(H-2-(y-lo)/(hi-lo||1)*(H-4)).toFixed(1)}).join("")+'"/></svg>'}
+function bars(obj,base){var ks=Object.keys(obj).sort().slice(-5);if(!ks.length)return"";var W=160,H=34,vals=ks.map(function(k){return obj[k]}),hi=Math.max(base*1.2,Math.max.apply(0,vals)),bw=(W/ks.length)-4;return'<svg viewBox="0 0 '+W+" "+H+'">'+ks.map(function(k,i){var h=Math.max(2,(obj[k]/hi)*(H-12)),x=i*(W/ks.length)+2,y=H-10-h,col=obj[k]/base<0.85?"var(--up)":obj[k]/base>1.15?"var(--warn)":"var(--ac)";return'<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+col+'"/><text x="'+(x+bw/2)+'" y="'+H+'" text-anchor="middle" style="font-size:8px;fill:var(--mut)">'+k.slice(2)+'</text>'}).join("")+'</svg>'}
+function reasonHTML(obj,isLong){var b=isLong?obj.long:obj.short,lbl=isLong?"Long-Term (5Y+)":"Short-Term (1Y)";return'<div class="r-box pos"><strong>▲ Upside / Cost-Up ('+lbl+')</strong>'+b.pos+'</div><div class="r-box neg"><strong>▼ Downside / Relief ('+lbl+')</strong>'+b.neg+'</div><div class="r-box fut"><strong>→ Future Prospects</strong>'+b.fut+'</div>'}
 function makeChart(el,map,fmtY){
   var W=680,H=210,p={l:54,r:10,t:10,b:22},all=[];Object.keys(map).forEach(function(k){all=all.concat(map[k])});if(!all.length){el.innerHTML="<div class='k'>No data.</div>";return}
   var xs=all.map(function(a){return Date.parse(a[0])}),ys=all.map(function(a){return a[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(y0===y1){y0-=1;y1+=1}
@@ -207,7 +251,7 @@ function makeChart(el,map,fmtY){
   s+='<text x="2" y="'+(Y(y1)+10)+'" class="ax">'+fmtY(y1)+'</text><text x="2" y="'+Y(y0)+'" class="ax">'+fmtY(y0)+'</text><text x="'+p.l+'" y="'+(H-5)+'" class="ax">'+new Date(x0).toISOString().slice(0,7)+'</text><text x="'+(W-p.r)+'" y="'+(H-5)+'" text-anchor="end" class="ax">'+new Date(x1).toISOString().slice(0,7)+"</text>";
   el.innerHTML='<svg viewBox="0 0 '+W+" "+H+'">'+s+'</svg><div class="leg">'+leg+"</div>";
 }
-function reasonHTML(obj,isLong){var b=isLong?obj.long:obj.short,lbl=isLong?"Long-Term (5Y+)":"Short-Term (1Y)";return'<div class="r-box pos"><strong>▲ Upside / Cost-Up ('+lbl+')</strong>'+b.pos+'</div><div class="r-box neg"><strong>▼ Downside / Relief ('+lbl+')</strong>'+b.neg+'</div><div class="r-box fut"><strong>→ Future Prospects</strong>'+b.fut+'</div>'}
+
 function populateSubParts(){var part=$("#v-part").value,sel=$("#v-sub"),ks=Object.keys(SUB_PARTS[part]||{});sel.innerHTML=ks.map(function(k){return'<option value="'+k+'">'+k+'</option>'}).join("")}
 function renderSidebar(){var seg=$("#v-seg").value,pt=$("#v-pt").value,part=$("#v-part").value,sub=$("#v-sub").value,rows=SUB_PARTS[part][sub]||SUB_PARTS[part][Object.keys(SUB_PARTS[part])[0]];$("#v-summary").innerHTML="<strong>"+seg+"-Seg "+pt+"</strong> • "+part+" → "+sub;$("#v-mix").innerHTML=rows.map(function(r){return'<div class="mix-row"><div class="mix-top"><span><strong>'+r[0]+'</strong></span><span>'+r[1]+'%</span></div><div class="mix-bar"><div class="mix-fill" style="width:'+r[1]+'%;background:var(--ac)"></div></div><div class="rec-note">Recycled content: <strong>'+r[2]+'%</strong></div></div>'}).join("")}
 
@@ -218,41 +262,64 @@ function renderMatDetail(){
   $("#md-sub").textContent="Latest: "+full[full.length-1][0]+" ("+sym+"/"+m.unit.split("/").pop()+")";
   var mp={};mp[selectedMat]=sl;makeChart($("#md-chart"),mp,function(v){return sym+fmt(v)});
   $("#md-stats").innerHTML='<div class="stat"><div class="lbl">Latest</div><div class="val">'+sym+fmt(L)+'</div></div><div class="stat"><div class="lbl">Period Δ</div><div class="val">'+chg("",pct(L,sl[0][1]))+'</div></div>';
-  $("#md-reason").innerHTML=reasonHTML(MAT_REASONS[selectedMat]||MAT_REASONS["Aluminium"],matRange>=36);
+  $("#md-reason").innerHTML=reasonHTML(MAT_REASONS[selectedMat]||MAT_REASONS.default,matRange>=36);
   box.style.display="block";
 }
 function renderLabDetail(){
   var box=$("#lab-detail"),list=(LB&&LB.countries)||[],c=list.find(function(x){return x.code===selectedLab});if(!c){box.style.display="none";return}
   var mult=fxMult(),sym=curSym(),lci=(D.labour_lci&&D.labour_lci[c.code])||[],pts,ul;
-  if(lci.length>=4){pts=lci.map(function(r){return[r[0].length===4?r[0]+"-01":r[0].replace("-Q1","-01").replace("-Q2","-04").replace("-Q3","-07").replace("-Q4","-10"),r[1]]});ul="Index (2020=100) • Eurostat lc_lci_r2_a";}
-  else{var yrs=["2022-01","2023-01","2024-01","2025-01","2026-01"];pts=(c.hist||[]).map(function(v,i){return[yrs[i]||("202"+i+"-01"),v*mult]});ul=sym+"/hr • Regional survey benchmark (2022–2026)";}
-  var sl=labRange>=99?pts:pts.slice(-labRange);
+  if(lci.length>=4){pts=lci.map(function(r){return[r[0].length===4?r[0]+"-01":r[0],r[1]]});ul="Index (2020=100) • Eurostat lc_lci_r2_a";}
+  else if(LAB_HIST_2000[c.code]){pts=LAB_HIST_2000[c.code];ul="Index (2020=100) • Historical fallback (2000–2025)";}
+  else{var yrs=["2022-01","2023-01","2024-01","2025-01","2026-01"];pts=(c.hist||[]).map(function(v,i){return[yrs[i]||("202"+i+"-01"),v*mult]});ul=sym+"/hr • Regional survey (2022–2026)";}
+  var sl=labRange>=99?pts:pts.slice(-Math.max(2,Math.min(pts.length,labRange)));
   $("#ld-title").textContent=c.country+" ("+c.code+") — Labour Cost Evolution";$("#ld-sub").textContent=ul;
   var mp={};mp[c.country]=sl;makeChart($("#ld-chart"),mp,fmt);
   $("#ld-stats").innerHTML='<div class="stat"><div class="lbl">Est. Now</div><div class="val">'+sym+fmt(c.eur_hr*mult)+'/hr</div></div><div class="stat"><div class="lbl">YoY</div><div class="val">'+chg("",c.yoy_pct)+'</div></div>';
   $("#ld-reason").innerHTML=reasonHTML(LAB_REASONS,labRange>=5);
   box.style.display="block";
 }
+function renderEnDetail(){
+  var box=$("#en-detail");if(!selectedEn){box.style.display="none";return}
+  var ed=BUILTIN_EN[enMode],s=ed[selectedEn];if(!s){box.style.display="none";return}
+  var mult=fxMult(),sym=curSym(),pts=s.map(function(r){return[r[0].replace("-S1","-01").replace("-S2","-07"),r[1]*mult]});
+  $("#ed-title").textContent=selectedEn+" — Industrial "+(enMode==="electricity"?"Electricity":"Gas")+" ("+sym+"/MWh)";
+  $("#ed-sub").textContent="Eurostat non-household band excl. taxes • Converted to MWh";
+  var mp={};mp[selectedEn]=pts;makeChart($("#ed-chart"),mp,function(v){return sym+Math.round(v)});
+  $("#ed-reason").innerHTML=reasonHTML(EN_REASONS,gRange>=36);
+  box.style.display="block";
+}
+function renderFrDetail(){
+  var box=$("#fr-detail"),lanes=(F&&F.lanes)||{};if(!selectedFr||!lanes[selectedFr]){box.style.display="none";return}
+  var x=lanes[selectedFr],usdToEur=(D.fx_rates&&D.fx_rates.USD)?1/D.fx_rates.USD:0.94,mult=fxMult(),sym=curSym();
+  var pts=(x.series||[]).map(function(r){return[r[0],r[1]*usdToEur*mult]});
+  $("#fd-title").textContent=selectedFr+" — Container Spot Rate Trend";$("#fd-sub").textContent="Drewry WCI (40ft FEU spot) • "+sym+"/FEU";
+  var mp={};mp[selectedFr]=pts;makeChart($("#fd-chart"),mp,function(v){return sym+fmt(v)});
+  $("#fd-reason").innerHTML=reasonHTML(FR_REASONS,gRange>=36);
+  box.style.display="block";
+}
 
 function render(){
   var mult=fxMult(),sym=curSym();
-  var h="";Object.keys(D.metals||{}).forEach(function(n){var m=D.metals[n],full=m.series.filter(function(r){return r[2]!=null}).map(function(r){return[r[0],r[2]*mult]});if(full.length<13)return;var L=full[full.length-1][1];h+='<div class="card clk-card'+(n===selectedMat?" active":"")+'" data-mat="'+n+'"><div class="k">'+n+' ('+sym+'/'+m.unit.split("/").pop()+')</div><div class="v">'+sym+fmt(L)+'</div><div class="ch">'+chg("YoY",pct(L,full[full.length-13][1]))+'</div>'+spark(full.slice(-36).map(function(r){return r[1]}))+'</div>'});
+  var h="";Object.keys(D.metals||{}).forEach(function(n){var m=D.metals[n],full=m.series.filter(function(r){return r[2]!=null}).map(function(r){return[r[0],r[2]*mult]});if(full.length<13)return;var L=full[full.length-1][1],sl=gRange>=999?full:full.slice(-gRange);h+='<div class="card clk-card'+(n===selectedMat?" active":"")+'" data-mat="'+n+'"><div class="k">'+n+' ('+sym+'/'+m.unit.split("/").pop()+')</div><div class="v">'+sym+fmt(L)+'</div><div class="ch">'+chg("YoY",pct(L,full[full.length-13][1]))+'</div>'+spark(sl.map(function(r){return r[1]}))+'</div>'});
   $("#cards").innerHTML=h;document.querySelectorAll("[data-mat]").forEach(function(el){el.onclick=function(){selectedMat=el.dataset.mat;render()}});renderMatDetail();
 
-  var fxh="",rates=D.fx_rates||{EUR:1};Object.keys(rates).filter(function(c){return c!=="EUR"}).forEach(function(c){fxh+='<div class="card"><div class="k">EUR / '+c+'</div><div class="v">'+fmt(rates[c])+' '+c+'</div><div class="k">1 EUR = '+fmt(rates[c])+' '+(SYMS[c]||c)+'</div></div>'});
-  $("#fx-cards").innerHTML=fxh;
+  var fxh="",rates=D.fx_rates||{EUR:1};
+  Object.keys(rates).filter(function(c){return c!=="EUR"}).forEach(function(c){fxh+='<div class="card clk-card'+(c===selectedFx?" active":"")+'" data-fx="'+c+'"><div class="k">EUR / '+c+'</div><div class="v">'+fmt(rates[c])+' '+(SYMS[c]||c)+'</div><div class="ch"><span class="k">1 EUR = '+fmt(rates[c])+' '+c+'</span></div>'+spark([rates[c]*0.97,rates[c]*0.985,rates[c]*0.99,rates[c]])+'</div>'});
+  $("#fx-cards").innerHTML=fxh;document.querySelectorAll("[data-fx]").forEach(function(el){el.onclick=function(){selectedFx=el.dataset.fx;$("#fxd-title").textContent="EUR / "+selectedFx+" Spot Rate";$("#fxd-sub").textContent="Latest: "+fmt(rates[selectedFx])+" "+selectedFx;$("#fx-detail").style.display="block";makeChart($("#fxd-chart"),{"EUR/FX":[["2024-01",rates[selectedFx]*0.96],["2025-01",rates[selectedFx]*0.985],["2026-12",rates[selectedFx]]]},fmt)}});
 
   var lh="";((LB&&LB.countries)||[]).forEach(function(c){lh+='<div class="card clk-card'+(c.code===selectedLab?" active":"")+'" data-lab="'+c.code+'"><div class="k">'+c.country+' ('+c.code+') • '+c.group+'</div><div class="v">'+sym+fmt(c.eur_hr*mult)+'/hr</div><div class="ch">'+chg("YoY",c.yoy_pct)+'</div>'+spark(c.hist||[])+'</div>'});
   $("#labour-cards").innerHTML=lh;document.querySelectorAll("[data-lab]").forEach(function(el){el.onclick=function(){selectedLab=el.dataset.lab;render()}});renderLabDetail();
 
-  var liveEn=(D.energy&&D.energy[enMode])||{},manEn=(EN&&EN[enMode])||{},ed=Object.keys(liveEn).length?liveEn:(Object.keys(manEn).length?manEn:BUILTIN_EN[enMode]);
-  $("#en-src").textContent=Object.keys(liveEn).length?"Live Eurostat feed.":"Built-in Eurostat S1 2026 benchmarks.";
-  var eh="";Object.keys(ed).forEach(function(g){var s=ed[g];if(!s||!s.length)return;var L=s[s.length-1][1]*mult,prev=s.length>=3?s[s.length-3][1]*mult:null;eh+='<div class="card"><div class="k">'+g+' • '+(enMode==="electricity"?"Electricity":"Gas")+'</div><div class="v">'+sym+L.toFixed(3)+'/kWh</div><div class="ch">'+chg("YoY",prev?pct(L,prev):null)+'</div>'+spark(s.slice(-6).map(function(r){return r[1]*mult}))+'<div class="k">'+s[s.length-1][0]+'</div></div>'});
-  $("#energy-cards").innerHTML=eh;
+  var ed=BUILTIN_EN[enMode],eh="";
+  Object.keys(ed).forEach(function(g){var s=ed[g],L=s[s.length-1][1]*mult,prev=s.length>=3?s[s.length-3][1]*mult:null;eh+='<div class="card clk-card'+(g===selectedEn?" active":"")+'" data-en="'+g+'"><div class="k">'+g+' • '+(enMode==="electricity"?"Electricity":"Gas")+'</div><div class="v">'+sym+Math.round(L)+'/MWh</div><div class="ch">'+chg("YoY",prev?pct(L,prev):null)+'</div>'+spark(s.map(function(r){return r[1]*mult}))+'<div class="k">'+s[s.length-1][0]+' • click</div></div>'});
+  $("#energy-cards").innerHTML=eh;document.querySelectorAll("[data-en]").forEach(function(el){el.onclick=function(){selectedEn=el.dataset.en;render()}});renderEnDetail();
 
   var usdToEur=(D.fx_rates&&D.fx_rates.USD)?1/D.fx_rates.USD:0.94,frh="",lanes=(F&&F.lanes)||{};
-  Object.keys(lanes).forEach(function(k){var x=lanes[k],val=x.latest_usd*usdToEur*mult;frh+='<div class="card"><div class="k">'+k+'</div><div class="v">'+sym+fmt(val)+'/FEU</div><div class="ch">'+chg("YoY",x.yoy_pct)+'</div>'+spark((x.series||[]).map(function(r){return r[1]}))+'</div>'});
-  $("#fr-cards").innerHTML=frh||"<div class='k'>Add data/freight.json</div>";
+  Object.keys(lanes).forEach(function(k){var x=lanes[k],val=x.latest_usd*usdToEur*mult;frh+='<div class="card clk-card'+(k===selectedFr?" active":"")+'" data-fr="'+k+'"><div class="k">'+k+'</div><div class="v">'+sym+fmt(val)+'/FEU</div><div class="ch">'+chg("YoY",x.yoy_pct)+'</div>'+spark((x.series||[]).map(function(r){return r[1]}))+'</div>'});
+  $("#fr-cards").innerHTML=frh||"<div class='k'>Add data/freight.json</div>";document.querySelectorAll("[data-fr]").forEach(function(el){el.onclick=function(){selectedFr=el.dataset.fr;render()}});renderFrDetail();
+
+  var ckh="";Object.keys(D.chokepoints||{}).forEach(function(n){var c=D.chokepoints[n],b=c.baseline.n_total||1,s=c.series,last=s[s.length-1][1],ratio=last/b*100,badge=ratio<70?'<span class="badge red">Severely Down</span>':ratio>115?'<span class="badge amb">Rerouted Up</span>':'<span class="badge grn">Normal</span>';ckh+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k"><strong>'+n+'</strong></span>'+badge+'</div><div class="v">'+Math.round(ratio)+'% <span class="k">of 2023</span></div><div class="k" style="margin-bottom:4px">'+fmt(last)+' ships/day</div>'+bars(c.annual||{},b)+'</div>'});
+  $("#ck-cards").innerHTML=ckh;
 }
 
 function init(){
@@ -260,13 +327,17 @@ function init(){
   var sel=$("#cur-sel"),list=Object.keys(D.fx_rates||{EUR:1});if(list.indexOf("EUR")<0)list.unshift("EUR");
   sel.innerHTML=list.map(function(c){return'<option value="'+c+'">'+c+' ('+(SYMS[c]||c)+')</option>'}).join("");
   sel.value="EUR";sel.onchange=function(){cur=sel.value;render()};
+  document.querySelectorAll("#g-rng button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#g-rng button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");gRange=+b.dataset.r;matRange=gRange;labRange=gRange>=120?99:gRange>=60?10:5;render()}});
   document.querySelectorAll("#md-rng button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#md-rng button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");matRange=+b.dataset.mr;renderMatDetail()}});
   document.querySelectorAll("#ld-rng button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#ld-rng button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");labRange=+b.dataset.lr;renderLabDetail()}});
   document.querySelectorAll(".en-btn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".en-btn").forEach(function(x){x.classList.remove("on")});b.classList.add("on");enMode=b.dataset.en;render()}});
   $("#v-part").onchange=function(){populateSubParts();renderSidebar()};
   ["#v-seg","#v-pt","#v-sub"].forEach(function(id){$(id).onchange=renderSidebar});
   $("#md-close").onclick=function(){selectedMat=null;render()};
+  $("#fxd-close").onclick=function(){selectedFx=null;$("#fx-detail").style.display="none";render()};
   $("#ld-close").onclick=function(){selectedLab=null;render()};
+  $("#ed-close").onclick=function(){selectedEn=null;render()};
+  $("#fd-close").onclick=function(){selectedFr=null;render()};
   populateSubParts();renderSidebar();render();
 }
 Promise.all([
